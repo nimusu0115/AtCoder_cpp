@@ -21,7 +21,7 @@ library/
   string/          Manacher・ACL Z-algorithm
   geometry/        偏角・軸平行矩形/直方体
   dp/              LIS・LCS・編集距離・問題固有の桁DP例
-  techniques/      圧縮・尺取り・累積和・いもす
+  techniques/      マージソートによる転倒数・圧縮・尺取り・累積和・いもす
   game/            Nim
   examples/        main付き実行例（提出時は本体を貼り付ける）
   tests/           再現可能なランダム/境界/大規模テスト
@@ -179,6 +179,7 @@ vectorの要素はコピー可能とする。stringは文字コードのbyte単�
 | [axis_aligned.cpp](geometry/axis_aligned.cpp) / 矩形・直方体 | `Rect{l,r,d,u}`, `Box{x1,x2,y1,y2,z1,z2}`、`intersect/edge_touch/face_touch/point_touch` | 各O(1) / O(1) | 非退化形状、各軸下端<上端。Rectはintersect/edge_touch、Boxは4種類。境界だけの接触はintersect=false。`bool hit=intersect(Rect{0,2,0,2},Rect{1,3,1,3});` |
 | 同上 / 共通体積 | `getIntersectionVolume(min1,max1,min2,max2)`、`getIntersectionVolume3(...,min3,max3)` → long long | O(1) / O(1) | 各引数はlong long[3]のxyz。**box_volume_from_widthsもコピー**。座標差・最終体積はlong long内。`long long a[3]={0,0,0},b[3]={2,2,2}; auto v=getIntersectionVolume(a,b,a,b);` |
 | [digit_dp.cpp](dp/digit_dp.cpp) / 特定条件の桁DP例 | `count_digit_conditions(S)` → modint998244353 | O(L×2×3×1024×10) / O(2×3×1024) | **汎用桁DPではない**。「使用数字3種類」「桁和が3の倍数」「数字3を含む」のちょうど1つを満たす1..S。先頭0可、空/0は0。`auto x=count_digit_conditions("100");`。実行例はexamples/digit_dp.cpp |
+| [inversion_count_merge.cpp](techniques/inversion_count_merge.cpp) / 転倒数 | `inversion_count_merge(a)` → `i < j` かつ `a[i] > a[j]` の組数（long long） | O(n log n) / O(n) | マージソート版。座標圧縮不要。入力は変更しない。`vector<int> a = {3,1,2,1}; auto ans = inversion_count_merge(a); // 4` |
 | [coordinate_compression.cpp](techniques/coordinate_compression.cpp) / 座標圧縮 | `CoordinateCompression<T>(a)`、`.get(x)/.compress(a)/.value(i)/.size()` | 構築O(n log n)、get O(log n)、compress O(k log n)、value/size O(1) / O(n) | getの値は元データに存在するもの。`CoordinateCompression<int> c(vector<int>{9,2,9}); int i=c.get(9);` |
 | [two_pointers.cpp](techniques/two_pointers.cpp) / 尺取り | `count_subarrays_sum_at_most(a,K)`→long long個数、`min_subarray_length_sum_at_least(a,K)`→最短長（なし-1） | O(n) / O(1) | 非負long long配列、空区間は数えない。Kは任意。中間和は128bit。`auto count=count_subarrays_sum_at_most({1,2,3},3);` |
 | 同上 / 種類数制限 | `longest_subarray_at_most_k_distinct(a,K)` → 最長長 | O(n log(n+1)) / O(n) | 符号自由、比較可能な型。K<=0で0。`int len=longest_subarray_at_most_k_distinct(vector<int>{1,2,1},2);` |
