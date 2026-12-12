@@ -53,3 +53,24 @@ struct FenwickTree{
         return index;
     }
 };
+
+using BIT = FenwickTree;
+
+// i < j かつ a[i] > a[j] となる組の数を O(N log N) で返す。
+// 座標圧縮するので負数や重複があってもよい。元の配列は変更しない。
+template<class T>
+ll inversion_count(const vector<T>& a){
+    vector<T> xs = a;
+    sort(xs.begin(),xs.end());
+    xs.erase(unique(xs.begin(),xs.end()),xs.end());
+
+    BIT freq(xs.size());
+    ll res = 0;
+    for(int i = (int)a.size() - 1;i >= 0;i--){
+        int pos = lower_bound(xs.begin(),xs.end(),a[i]) - xs.begin();
+        // 右側にある a[i] 未満の要素だけを数える。
+        res += freq.sum(pos);
+        freq.add(pos,1);
+    }
+    return res;
+}

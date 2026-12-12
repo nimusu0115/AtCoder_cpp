@@ -16,7 +16,7 @@
 library/
   graph/           探索・最短路・SCC・DAG・最小全域森・Lowlink
   tree/            基本情報・直径・LCA・Euler Tour・HLD・全方位木DP
-  data_structure/  UF・重み付きUF・Fenwick・RMQ・Sparse Table
+  data_structure/  UF・重み付きUF・Fenwick（BIT）・転倒数・RMQ・Sparse Table
   math/            篩・累乗・逆元・拡張GCD・二項係数・桁操作
   string/          Manacher・ACL Z-algorithm
   geometry/        偏角・軸平行矩形/直方体
@@ -112,7 +112,8 @@ HLDの `.pos[v]` は頂点→配列位置、`.vertex[i]` はその逆。`.path(u
 |---|---|---|---|
 | [union_find.cpp](data_structure/union_find.cpp) / 連結成分 | `UnionFind(n)`、`.root/.unite/.same/.size` | 構築O(n)、操作ならしO(α(n)) / O(n) | 既存API維持。`UnionFind u(3); u.unite(0,1); bool yes=u.same(0,1);`。通常はACL dsu推奨 |
 | [weighted_union_find.cpp](data_structure/weighted_union_find.cpp) / ポテンシャル差制約 | `WeightedUnionFind(n)` | 構築O(n)、操作ならしO(α(n)) / O(n) | `.unite(x,y,w)`はp[y]-p[x]=wを追加、矛盾ならfalse。`.diff(x,y)`は`optional<long long>`、非連結はnullopt。`.same/.size/.root/.weight`あり。`u.unite(0,1,7); auto d=u.diff(0,1);` |
-| [fenwick_tree.cpp](data_structure/fenwick_tree.cpp) / 点加算・区間和 | `FenwickTree(n)`、`.add(i,x)`、`.sum(r)`、`.sum(l,r)` | 構築O(n)、操作O(log n) / O(n) | 和・内部部分和がlong long内。`.lower_bound(x)`はprefix>=xとなる最小添字、なければn（x<=0なら0）。下限探索時は全要素非負。`FenwickTree f(3); f.add(0,4); auto x=f.sum(0,2);` |
+| [fenwick_tree.cpp](data_structure/fenwick_tree.cpp) / 点加算・区間和 | `BIT(n)`（`FenwickTree(n)` と同じ）、`.add(i,x)`、`.sum(r)`、`.sum(l,r)` | 構築O(n)、操作O(log n) / O(n) | 和・内部部分和がlong long内。`.lower_bound(x)`はprefix>=xとなる最小添字、なければn（x<=0なら0）。下限探索時は全要素非負。`BIT f(3); f.add(0,4); auto x=f.sum(0,2);` |
+| [fenwick_tree.cpp](data_structure/fenwick_tree.cpp) / 転倒数 | `inversion_count(a)` → `i < j` かつ `a[i] > a[j]` の組数（long long） | O(n log n) / O(n) | 座標圧縮込み。負数・重複可。入力は変更しない。`vector<int> a = {3,1,2,1}; auto ans = inversion_count(a); // 4` |
 | [segment_tree.cpp](data_structure/segment_tree.cpp) / 点代入・区間最小 | `SegmentTree(n)` または `SegmentTree(vector<long long>)` | 構築O(n)、更新/問合せO(log n)、get O(1) / O(n) | `.update(i,x)/.query(l,r)/.get(i)`。初期値と空区間はLLONG_MAX。`SegmentTree s(vector<long long>{3,1}); auto x=s.query(0,2);`。汎用用途はACL segtree |
 | [sparse_table.cpp](data_structure/sparse_table.cpp) / 静的区間最小 | `SparseTable<T>(values)`、`.query(l,r)` → T | 構築O(n log n)、問合せO(1) / O(n log n) | 更新不可、比較可能なT、queryは非空区間のみ。空配列で構築可。`SparseTable<int> s(vector<int>{3,1,4}); int x=s.query(1,3);` |
 

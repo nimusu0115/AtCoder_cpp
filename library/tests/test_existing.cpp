@@ -98,7 +98,7 @@ void graph_tests() {
 }
 
 void structure_tests() {
-    FenwickTree empty(0); SegmentTree es(0); UnionFind eu(0);
+    BIT empty(0); SegmentTree es(0); UnionFind eu(0);
     assert(empty.sum(0,0) == 0 && empty.lower_bound(1) == 0 && es.query(0,0) == LLONG_MAX);
     SegmentTree big(vector<ll>{LLONG_MAX-1,LLONG_MAX});
     assert(big.query(0,2) == LLONG_MAX-1);
@@ -280,7 +280,30 @@ void other_tests() {
     LCA single(vector<vector<int>>(1)); assert(single.query(0,0)==0 && single.ancestor(0,INT_MAX)==-1);
 }
 
+void inversion_tests(){
+    assert(inversion_count(vector<int>{}) == 0);
+    assert(inversion_count(vector<int>{3,1,2,1}) == 4);
+    assert(inversion_count(vector<ll>{LLONG_MAX,LLONG_MIN,LLONG_MIN}) == 2);
+    for(int trial = 0;trial < 500;trial++){
+        int N = random_int(40);
+        vector<int> a(N);
+        for(int& x : a) x = random_int(9) - 4;
+        ll expected = 0;
+        for(int i = 0;i < N;i++){
+            for(int j = i + 1;j < N;j++){
+                if(a[i] > a[j]) expected++;
+            }
+        }
+        assert(inversion_count(a) == expected);
+    }
+    int N = 100000;
+    vector<int> a(N);
+    iota(a.rbegin(),a.rend(),0);
+    assert(inversion_count(a) == 1LL * N * (N - 1) / 2);
+}
+
 int main() {
+    inversion_tests();
     graph_tests(); structure_tests(); math_tests(); other_tests();
     cout << "existing: randomized graph/data structure/math/string/geometry/DP checks passed\n";
 }
