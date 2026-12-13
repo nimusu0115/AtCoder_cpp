@@ -18,6 +18,7 @@
 #include "../dp/digit_dp.cpp"
 #include "../techniques/coordinate_compression.cpp"
 #include "../techniques/inversion_count_merge.cpp"
+#include "../data_structure/pb_ds.cpp"
 #include "../techniques/two_pointers.cpp"
 #include "../game/nim.cpp"
 
@@ -284,10 +285,13 @@ void other_tests() {
 void inversion_tests(){
     assert(inversion_count(vector<int>{}) == 0);
     assert(inversion_count_merge(vector<int>{}) == 0);
+    assert(inversion_count_pbds(vector<int>{}) == 0);
     assert(inversion_count(vector<int>{3,1,2,1}) == 4);
     assert(inversion_count_merge(vector<int>{3,1,2,1}) == 4);
+    assert(inversion_count_pbds(vector<int>{3,1,2,1}) == 4);
     assert(inversion_count(vector<ll>{LLONG_MAX,LLONG_MIN,LLONG_MIN}) == 2);
     assert(inversion_count_merge(vector<ll>{LLONG_MAX,LLONG_MIN,LLONG_MIN}) == 2);
+    assert(inversion_count_pbds(vector<ll>{LLONG_MAX,LLONG_MIN,LLONG_MIN}) == 2);
     for(int trial = 0;trial < 500;trial++){
         int N = random_int(40);
         vector<int> a(N);
@@ -300,12 +304,14 @@ void inversion_tests(){
         }
         assert(inversion_count(a) == expected);
         assert(inversion_count_merge(a) == expected);
+        assert(inversion_count_pbds(a) == expected);
     }
     int N = 100000;
     vector<int> a(N);
     iota(a.rbegin(),a.rend(),0);
     assert(inversion_count(a) == 1LL * N * (N - 1) / 2);
     assert(inversion_count_merge(a) == 1LL * N * (N - 1) / 2);
+    assert(inversion_count_pbds(a) == 1LL * N * (N - 1) / 2);
 }
 
 int main() {

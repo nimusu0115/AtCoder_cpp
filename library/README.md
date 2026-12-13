@@ -16,7 +16,7 @@
 library/
   graph/           探索・最短路・SCC・DAG・最小全域森・Lowlink
   tree/            基本情報・直径・LCA・Euler Tour・HLD・全方位木DP
-  data_structure/  UF・重み付きUF・Fenwick（BIT）・転倒数・RMQ・Sparse Table
+  data_structure/  UF・重み付きUF・Fenwick（BIT）・転倒数・RMQ・Sparse Table・GNU pb_ds
   math/            篩・累乗・逆元・拡張GCD・二項係数・桁操作
   string/          Manacher・ACL Z-algorithm
   geometry/        偏角・軸平行矩形/直方体
@@ -114,6 +114,11 @@ HLDの `.pos[v]` は頂点→配列位置、`.vertex[i]` はその逆。`.path(u
 | [weighted_union_find.cpp](data_structure/weighted_union_find.cpp) / ポテンシャル差制約 | `WeightedUnionFind(n)` | 構築O(n)、操作ならしO(α(n)) / O(n) | `.unite(x,y,w)`はp[y]-p[x]=wを追加、矛盾ならfalse。`.diff(x,y)`は`optional<long long>`、非連結はnullopt。`.same/.size/.root/.weight`あり。`u.unite(0,1,7); auto d=u.diff(0,1);` |
 | [fenwick_tree.cpp](data_structure/fenwick_tree.cpp) / 点加算・区間和 | `BIT(n)`（`FenwickTree(n)` と同じ）、`.add(i,x)`、`.sum(r)`、`.sum(l,r)` | 構築O(n)、操作O(log n) / O(n) | 和・内部部分和がlong long内。`.lower_bound(x)`はprefix>=xとなる最小添字、なければn（x<=0なら0）。下限探索時は全要素非負。`BIT f(3); f.add(0,4); auto x=f.sum(0,2);` |
 | [fenwick_tree.cpp](data_structure/fenwick_tree.cpp) / 転倒数 | `inversion_count(a)` → `i < j` かつ `a[i] > a[j]` の組数（long long） | O(n log n) / O(n) | 座標圧縮込み。負数・重複可。入力は変更しない。`vector<int> a = {3,1,2,1}; auto ans = inversion_count(a); // 4` |
+| [pb_ds.cpp](data_structure/pb_ds.cpp) / 順序統計木 | `ordered_set<int> s;`、`s.order_of_key(x)` は x 未満の個数、`s.find_by_order(k)` は昇順 k 番目のイテレータ | 操作 O(log n) / O(n) | 0始まり、範囲外は end()。重複には `ordered_set<pair<int,int>>` に {値,固有ID} を入れる。 |
+| 同上 / 転倒数 | `inversion_count_pbds(a)` → long long | O(n log n) / O(n) | 座標圧縮不要。負数・重複可。 |
+| 同上 / ハッシュ表 | `gp_hash_table<int,int> freq;` または `cc_hash_table<int,int> freq;` | 検索・更新は平均 O(1) / O(n) | `freq[x]++;`。第3引数でハッシュ関数を指定可能。 |
+| 同上 / 前方一致検索 | `prefix_trie t; t.insert("abc"); auto r=t.prefix_range("ab");` | 出力列挙は一致件数に比例（検索・文字列処理を除く） | 文字列集合。一致範囲は `[r.first,r.second)`。 |
+| 同上 / 更新可能な優先度付きキュー | `pairing_heap<int> q; auto h=q.push(3); q.modify(h,5); q.erase(h);` | top O(1) / 空間 O(n) | 最小値優先は `pairing_heap<int,greater<int>>`。削除済みの要素のハンドルは無効。 |
 | [segment_tree.cpp](data_structure/segment_tree.cpp) / 点代入・区間最小 | `SegmentTree(n)` または `SegmentTree(vector<long long>)` | 構築O(n)、更新/問合せO(log n)、get O(1) / O(n) | `.update(i,x)/.query(l,r)/.get(i)`。初期値と空区間はLLONG_MAX。`SegmentTree s(vector<long long>{3,1}); auto x=s.query(0,2);`。汎用用途はACL segtree |
 | [sparse_table.cpp](data_structure/sparse_table.cpp) / 静的区間最小 | `SparseTable<T>(values)`、`.query(l,r)` → T | 構築O(n log n)、問合せO(1) / O(n log n) | 更新不可、比較可能なT、queryは非空区間のみ。空配列で構築可。`SparseTable<int> s(vector<int>{3,1,4}); int x=s.query(1,3);` |
 
