@@ -16,12 +16,12 @@
 library/
   graph/           探索・最短路・SCC・DAG・最小全域森・Lowlink
   tree/            基本情報・直径・LCA・Euler Tour・HLD・全方位木DP
-  data_structure/  UF・重み付きUF・Fenwick（BIT）・転倒数・RMQ・Sparse Table
+  data_structure/  UF・重み付きUF・Fenwick（BIT）・転倒数・RMQ・Sparse Table・GNU pb_ds
   math/            篩・累乗・逆元・拡張GCD・二項係数・桁操作
   string/          Manacher・ACL Z-algorithm
   geometry/        偏角・軸平行矩形/直方体
   dp/              LIS・LCS・編集距離・問題固有の桁DP例
-  techniques/      圧縮・尺取り・累積和・いもす
+  techniques/      マージソートによる転倒数・圧縮・尺取り・累積和・いもす
   game/            Nim
   examples/        main付き実行例（提出時は本体を貼り付ける）
   tests/           再現可能なランダム/境界/大規模テスト
@@ -114,6 +114,11 @@ HLDの `.pos[v]` は頂点→配列位置、`.vertex[i]` はその逆。`.path(u
 | [weighted_union_find.cpp](data_structure/weighted_union_find.cpp) / ポテンシャル差制約 | `WeightedUnionFind(n)` | 構築O(n)、操作ならしO(α(n)) / O(n) | `.unite(x,y,w)`はp[y]-p[x]=wを追加、矛盾ならfalse。`.diff(x,y)`は`optional<long long>`、非連結はnullopt。`.same/.size/.root/.weight`あり。`u.unite(0,1,7); auto d=u.diff(0,1);` |
 | [fenwick_tree.cpp](data_structure/fenwick_tree.cpp) / 点加算・区間和 | `BIT(n)`（`FenwickTree(n)` と同じ）、`.add(i,x)`、`.sum(r)`、`.sum(l,r)` | 構築O(n)、操作O(log n) / O(n) | 和・内部部分和がlong long内。`.lower_bound(x)`はprefix>=xとなる最小添字、なければn（x<=0なら0）。下限探索時は全要素非負。`BIT f(3); f.add(0,4); auto x=f.sum(0,2);` |
 | [fenwick_tree.cpp](data_structure/fenwick_tree.cpp) / 転倒数 | `inversion_count(a)` → `i < j` かつ `a[i] > a[j]` の組数（long long） | O(n log n) / O(n) | 座標圧縮込み。負数・重複可。入力は変更しない。`vector<int> a = {3,1,2,1}; auto ans = inversion_count(a); // 4` |
+| [pb_ds.cpp](data_structure/pb_ds.cpp) / 順序統計木 | `ordered_set<int> s;`、`s.order_of_key(x)` は x 未満の個数、`s.find_by_order(k)` は昇順 k 番目のイテレータ | 操作 O(log n) / O(n) | 0始まり、範囲外は end()。重複には `ordered_set<pair<int,int>>` に {値,固有ID} を入れる。 |
+| 同上 / 転倒数 | `inversion_count_pbds(a)` → long long | O(n log n) / O(n) | 座標圧縮不要。負数・重複可。 |
+| 同上 / ハッシュ表 | `gp_hash_table<int,int> freq;` または `cc_hash_table<int,int> freq;` | 検索・更新は平均 O(1) / O(n) | `freq[x]++;`。第3引数でハッシュ関数を指定可能。 |
+| 同上 / 前方一致検索 | `prefix_trie t; t.insert("abc"); auto r=t.prefix_range("ab");` | 出力列挙は一致件数に比例（検索・文字列処理を除く） | 文字列集合。一致範囲は `[r.first,r.second)`。 |
+| 同上 / 更新可能な優先度付きキュー | `pairing_heap<int> q; auto h=q.push(3); q.modify(h,5); q.erase(h);` | top O(1) / 空間 O(n) | 最小値優先は `pairing_heap<int,greater<int>>`。削除済みの要素のハンドルは無効。 |
 | [segment_tree.cpp](data_structure/segment_tree.cpp) / 点代入・区間最小 | `SegmentTree(n)` または `SegmentTree(vector<long long>)` | 構築O(n)、更新/問合せO(log n)、get O(1) / O(n) | `.update(i,x)/.query(l,r)/.get(i)`。初期値と空区間はLLONG_MAX。`SegmentTree s(vector<long long>{3,1}); auto x=s.query(0,2);`。汎用用途はACL segtree |
 | [sparse_table.cpp](data_structure/sparse_table.cpp) / 静的区間最小 | `SparseTable<T>(values)`、`.query(l,r)` → T | 構築O(n log n)、問合せO(1) / O(n log n) | 更新不可、比較可能なT、queryは非空区間のみ。空配列で構築可。`SparseTable<int> s(vector<int>{3,1,4}); int x=s.query(1,3);` |
 
@@ -179,6 +184,7 @@ vectorの要素はコピー可能とする。stringは文字コードのbyte単�
 | [axis_aligned.cpp](geometry/axis_aligned.cpp) / 矩形・直方体 | `Rect{l,r,d,u}`, `Box{x1,x2,y1,y2,z1,z2}`、`intersect/edge_touch/face_touch/point_touch` | 各O(1) / O(1) | 非退化形状、各軸下端<上端。Rectはintersect/edge_touch、Boxは4種類。境界だけの接触はintersect=false。`bool hit=intersect(Rect{0,2,0,2},Rect{1,3,1,3});` |
 | 同上 / 共通体積 | `getIntersectionVolume(min1,max1,min2,max2)`、`getIntersectionVolume3(...,min3,max3)` → long long | O(1) / O(1) | 各引数はlong long[3]のxyz。**box_volume_from_widthsもコピー**。座標差・最終体積はlong long内。`long long a[3]={0,0,0},b[3]={2,2,2}; auto v=getIntersectionVolume(a,b,a,b);` |
 | [digit_dp.cpp](dp/digit_dp.cpp) / 特定条件の桁DP例 | `count_digit_conditions(S)` → modint998244353 | O(L×2×3×1024×10) / O(2×3×1024) | **汎用桁DPではない**。「使用数字3種類」「桁和が3の倍数」「数字3を含む」のちょうど1つを満たす1..S。先頭0可、空/0は0。`auto x=count_digit_conditions("100");`。実行例はexamples/digit_dp.cpp |
+| [inversion_count_merge.cpp](techniques/inversion_count_merge.cpp) / 転倒数 | `inversion_count_merge(a)` → `i < j` かつ `a[i] > a[j]` の組数（long long） | O(n log n) / O(n) | マージソート版。座標圧縮不要。入力は変更しない。`vector<int> a = {3,1,2,1}; auto ans = inversion_count_merge(a); // 4` |
 | [coordinate_compression.cpp](techniques/coordinate_compression.cpp) / 座標圧縮 | `CoordinateCompression<T>(a)`、`.get(x)/.compress(a)/.value(i)/.size()` | 構築O(n log n)、get O(log n)、compress O(k log n)、value/size O(1) / O(n) | getの値は元データに存在するもの。`CoordinateCompression<int> c(vector<int>{9,2,9}); int i=c.get(9);` |
 | [two_pointers.cpp](techniques/two_pointers.cpp) / 尺取り | `count_subarrays_sum_at_most(a,K)`→long long個数、`min_subarray_length_sum_at_least(a,K)`→最短長（なし-1） | O(n) / O(1) | 非負long long配列、空区間は数えない。Kは任意。中間和は128bit。`auto count=count_subarrays_sum_at_most({1,2,3},3);` |
 | 同上 / 種類数制限 | `longest_subarray_at_most_k_distinct(a,K)` → 最長長 | O(n log(n+1)) / O(n) | 符号自由、比較可能な型。K<=0で0。`int len=longest_subarray_at_most_k_distinct(vector<int>{1,2,1},2);` |
