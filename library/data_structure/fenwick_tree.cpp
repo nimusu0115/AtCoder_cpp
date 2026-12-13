@@ -56,7 +56,7 @@ struct FenwickTree{
 
 using BIT = FenwickTree;
 
-// i < j かつ a[i] > a[j] となる組の数を O(N log N) で返す。
+// i < j かつ a[i] > a[j] となる組の数(転倒数)を O(N log N) で返す。
 // 座標圧縮するので負数や重複があってもよい。元の配列は変更しない。
 template<class T>
 ll inversion_count(const vector<T>& a){
