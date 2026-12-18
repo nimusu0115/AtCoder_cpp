@@ -1,9 +1,12 @@
-// ABC484 E - Subsegment Sum Finder
-// https://atcoder.jp/contests/abc484/tasks/abc484_e
-// このまま提出可能。library/data_structure/fenwick_tree.cpp から必要部分を抜粋。
+//Library source:
+//https://github.com/nimusu0115/AtCoder_cpp
+
 #include<bits/stdc++.h>
 using namespace std;
-using ll = long long;
+#define ll long long
+#define rep(i,n) for(ll i = 0;i < n;i++)
+#define ALL(a)  (a).begin(),(a).end()
+
 // 1点加算と区間和を O(log N) で処理するFenwick Tree（BIT）。
 // 外部から指定する添字は0-indexed。
 struct FenwickTree{
@@ -59,51 +62,47 @@ struct FenwickTree{
 
 using BIT = FenwickTree;
 
-// i < j かつ L <= a[j] - a[i] <= R となる組の数。両端を含む。
-// T は64bit以下の符号付き整数。時間 O(N log N)、追加領域 O(N)。
-// 端点の計算には __int128 を使う。入力は変更しない。
+// i < j かつ L <= A[j] - A[i] <= R となる組の数。O(N log N)。
+// A は64bit以下の符号付き整数列。差と検索範囲は128bitで扱う。
 template<class T>
-ll generalized_inversion_count(const vector<T>& a,__int128 L,__int128 R){
+ll generalized_inversion_count(const vector<T> &A,__int128 L,__int128 R){
     static_assert(is_integral_v<T> && is_signed_v<T> && sizeof(T) <= 8);
-    // 64bit整数同士の差の範囲に絞り、端点の減算も安全にする。
     const __int128 limit = (__int128)LLONG_MAX - LLONG_MIN;
     L = max(L,-limit);
     R = min(R,limit);
     if(L > R) return 0;
 
-    vector<T> xs = a;
-    sort(xs.begin(),xs.end());
-    xs.erase(unique(xs.begin(),xs.end()),xs.end());
+    int N = A.size();
+    vector<T> B = A;
+    sort(ALL(B));
+    B.erase(unique(ALL(B)),B.end());
 
-    BIT freq(xs.size());
-    ll res = 0;
-    for(T v : a){
-        // v = a[j]。登録済みの a[i] のうち v-R <= a[i] <= v-L を数える。
-        int l = lower_bound(xs.begin(),xs.end(),v - R) - xs.begin();
-        int r = upper_bound(xs.begin(),xs.end(),v - L) - xs.begin();
-        res += freq.sum(l,r);
+    BIT bit(B.size());
+    ll ans = 0;
+    rep(i,N){
+        // A[i] - R 以上 A[i] - L 以下の値を数える
+        int l = lower_bound(ALL(B),A[i] - R) - B.begin();
+        int r = upper_bound(ALL(B),A[i] - L) - B.begin();
+        ans += bit.sum(l,r);
 
-        // 自分自身を数えないように、検索後に登録する。
-        int pos = lower_bound(xs.begin(),xs.end(),v) - xs.begin();
-        freq.add(pos,1);
+        int p = lower_bound(ALL(B),A[i]) - B.begin();
+        bit.add(p,1);
     }
-    return res;
+    return ans;
 }
 
-int main(){
-    ios::sync_with_stdio(false);
-    cin.tie(nullptr);
-
-    int N;
-    ll L,R;
+// ABC484 E - Subsegment Sum Finder
+// https://atcoder.jp/contests/abc484/tasks/abc484_e
+int main() {
+    ll N,L,R;
     if(!(cin >> N >> L >> R)) return 0;
-    vector<ll> S(N + 1,0);
-    for(int i = 0;i < N;i++){
-        ll x;
-        cin >> x;
-        S[i + 1] = S[i] + x;
-    }
+    vector<ll> A(N);
+    rep(i,N) cin >> A[i];
 
-    // [i,j) の総和は S[j] - S[i]。S[0] も含めて先頭からの区間を数える。
-    cout << generalized_inversion_count(S,L,R) << '\n';
+    vector<ll> S(N + 1,0);
+    rep(i,N) S[i + 1] = S[i] + A[i];
+
+    // [i,j) の和は S[j] - S[i]
+    ll ans = generalized_inversion_count(S,L,R);
+    cout << ans << endl;
 }
