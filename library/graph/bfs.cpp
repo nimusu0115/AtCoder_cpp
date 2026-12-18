@@ -3,6 +3,9 @@ using namespace std;
 const int dy[] = {1,0,-1,0};
 const int dx[] = {0,1,0,-1};
 
+// 入力例は main() 内に貼る。rep は普段のテンプレートのものを使う。
+// #define rep(i,n) for(long long i = 0;i < n;i++)
+
 // 無重みグラフの最短辺数。到達不能=-1。O(V+E)、空グラフは空配列。
 vector<int> bfs(const vector<vector<int>>& G,int start){
     int N = static_cast<int>(G.size());
@@ -23,6 +26,21 @@ vector<int> bfs(const vector<vector<int>>& G,int start){
     }
     return dist;
 }
+
+// 無向グラフ（N M、続いて M 本の辺。頂点番号は1始まり）
+/*
+    int N,M;
+    cin >> N >> M;
+    vector<vector<int>> G(N);
+    rep(i,M){
+        int u,v;
+        cin >> u >> v;
+        u--,v--;
+        G[u].push_back(v);
+        G[v].push_back(u); // 有向グラフならこの行を消す
+    }
+    auto dist = bfs(G,0); // 頂点1からの距離
+*/
 
 // 多始点BFS。各頂点までの「最も近い始点からの距離」を返す。到達不能=-1。
 // 始点はすべて距離0、重複可。始点が空なら全頂点-1。空グラフは空配列。
@@ -49,6 +67,27 @@ vector<int> multi_source_bfs(const vector<vector<int>>& G,const vector<int>& sta
     }
     return dist;
 }
+
+// 多始点（N M K、続いて M 本の辺、始点 K 個。頂点番号は1始まり）
+/*
+    int N,M,K;
+    cin >> N >> M >> K;
+    vector<vector<int>> G(N);
+    rep(i,M){
+        int u,v;
+        cin >> u >> v;
+        u--,v--;
+        G[u].push_back(v);
+        G[v].push_back(u); // 有向グラフならこの行を消す
+    }
+
+    vector<int> starts(K);
+    rep(i,K){
+        cin >> starts[i];
+        starts[i]--;
+    }
+    auto dist = multi_source_bfs(G,starts);
+*/
 
 // 長方形盤面の4近傍BFS。壁/範囲外の始点なら全マス-1。O(HW)。
 vector<vector<int>> grid_bfs(const vector<string>& G,pair<int,int> start,char wall = '#'){
@@ -77,6 +116,23 @@ vector<vector<int>> grid_bfs(const vector<string>& G,pair<int,int> start,char wa
     }
     return dist;
 }
+
+// グリッド（H W、続いて H 行。'S' が始点、'G' がゴール、'#' が壁）
+/*
+    int H,W;
+    cin >> H >> W;
+    vector<string> S(H);
+    rep(i,H) cin >> S[i];
+
+    int sy = -1,sx = -1,gy = -1,gx = -1;
+    rep(i,H) rep(j,W){
+        if(S[i][j] == 'S') sy = i,sx = j;
+        if(S[i][j] == 'G') gy = i,gx = j;
+    }
+    assert(sy != -1 && gy != -1);
+    auto dist = grid_bfs(S,{sy,sx});
+    cout << dist[gy][gx] << endl;
+*/
 
 // グリッドの多始点BFS。各マスまでの最も近い始点からの距離。到達不能=-1。
 // 壁/範囲外の始点は無視し、重複する始点は一度だけ追加する。
@@ -110,3 +166,17 @@ vector<vector<int>> grid_multi_source_bfs(const vector<string>& G,const vector<p
     }
     return dist;
 }
+
+// グリッドの多始点（H W、続いて H 行。すべての 'S' が始点、'#' が壁）
+/*
+    int H,W;
+    cin >> H >> W;
+    vector<string> S(H);
+    rep(i,H) cin >> S[i];
+
+    vector<pair<int,int>> starts;
+    rep(i,H) rep(j,W){
+        if(S[i][j] == 'S') starts.push_back({i,j});
+    }
+    auto dist = grid_multi_source_bfs(S,starts);
+*/

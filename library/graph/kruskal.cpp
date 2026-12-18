@@ -3,6 +3,9 @@
 using namespace std;
 using ll = long long;
 
+// 入力例は main() 内に貼る。rep は普段のテンプレートのものを使う。
+// #define rep(i,n) for(long long i = 0;i < n;i++)
+
 struct KruskalEdge{
     int from,to;
     ll cost;
@@ -44,3 +47,18 @@ KruskalResult kruskal(int N,const vector<KruskalEdge>& edges){
     res.cost = static_cast<ll>(total);
     return res;
 }
+
+// Kruskal・重み付き無向グラフ（N M、続いて M 本の辺。頂点番号は1始まり）
+/*
+    int N,M;
+    cin >> N >> M;
+    vector<KruskalEdge> edges(M);
+    rep(i,M){
+        int u,v;
+        ll c;
+        cin >> u >> v >> c;
+        u--,v--;
+        edges[i] = {u,v,c};
+    }
+    auto res = kruskal(N,edges); // res.cost は最小全域森の重み、res.edge_ids は採用した辺の添字
+*/

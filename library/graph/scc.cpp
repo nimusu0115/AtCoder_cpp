@@ -1,6 +1,9 @@
 #include<bits/stdc++.h>
 using namespace std;
 
+// 入力例は main() 内に貼る。rep は普段のテンプレートのものを使う。
+// #define rep(i,n) for(long long i = 0;i < n;i++)
+
 // 反復Kosaraju。成分IDは縮約DAGのトポロジカル順、0始まり。O(V+E)。
 // 通常はACL scc_graphも使える。こちらは再帰の深さに依存しない。
 vector<int> scc(const vector<vector<int>>& G){
@@ -49,3 +52,17 @@ vector<int> scc(const vector<vector<int>>& G){
     }
     return comp;
 }
+
+// 強連結成分分解・有向グラフ（N M、続いて M 本の辺。頂点番号は1始まり）
+/*
+    int N,M;
+    cin >> N >> M;
+    vector<vector<int>> G(N);
+    rep(i,M){
+        int u,v;
+        cin >> u >> v;
+        u--,v--;
+        G[u].push_back(v);
+    }
+    auto comp = scc(G); // comp[u] == comp[v] なら同じ強連結成分
+*/

@@ -16,25 +16,37 @@ const ll llinf = 1LL<<60;
 const double PI = 3.141592653589;
 template<class T> void chmax(T& a,T b){ if(a < b) a = b;}
 template<class T> void chmin(T& a,T b){ if(a > b) a = b;}
-
-vector<int> multi_source_bfs(const vector<vector<int>>& G,const vector<int>& starts){
+// 無重みグラフの最短辺数。到達不能=-1。O(V+E)、空グラフは空配列。
+vector<int> bfs(const vector<vector<pair<int,int>>>& G,int start){
     int N = static_cast<int>(G.size());
     vector<int> dist(N,-1);
+    vector<vector<int>> seen(N,vector<int>(2,-1));
     if(N == 0) return dist;
-    queue<int> Q;
-    for(int start : starts){
-        assert(0 <= start && start < N);
-        if(dist[start] != -1) continue;
-        dist[start] = 0;
-        Q.push(start);
-    }
+    assert(0 <= start && start < N);
+    queue<vector<int>> Q;
+
+    dist[start] = 0;
+    Q.push({start,0,-1});
     while(!Q.empty()){
-        int pos = Q.front();
+        int pos = Q.front()[0];
+        int d = Q.front()[1];
+        int preclr = Q.front()[2];
         Q.pop();
-        for(int to : G[pos]){
-            if(dist[to] != -1) continue;
-            dist[to] = dist[pos] + 1;
-            Q.push(to);
+        for(auto v : G[pos]){
+            int to = v.first;
+            int clr = v.second;
+            if(preclr == clr) continue;
+            if(seen[to][0] != -1 && seen[to][1] != -1) continue;
+            if(seen[to][0] == -1){
+                if(to != 0) dist[to] = d + 1;
+                seen[to][0] = clr;
+            }
+            else{
+                if(seen[to][0] == clr) continue;
+                seen[to][1] = clr;
+            }
+            
+            Q.push({to,d + 1,clr});
         }
     }
     return dist;
@@ -43,46 +55,16 @@ vector<int> multi_source_bfs(const vector<vector<int>>& G,const vector<int>& sta
 int main() {
     int N,M;
     cin >> N >> M;
-    vector<int> U(M),V(M),C(M);
-    vector<unordered_set<int>> in(N);
-    rep(i,N) in[i].insert(0);
+    vector<vector<pair<int,int>>> G(N);
     rep(i,M){
-        cin >> U[i] >> V[i] >> C[i];
-        U[i]--,V[i]--;
-        in[V[i]].insert(C[i]);
-    }
-    
-    unordered_map<pair<int,int>,int> m;
-    int p = 0;
-    rep(i,N){
-        for(auto v : in[i]){
-            m[{v,i}] = p;
-            p++;
-        }
+        int u,v;
+        ll c;
+        cin >> u >> v >> c;
+        u--,v--;
+        G[u].push_back({v,c}); // {行き先, 重み}
     }
 
-    vector<vector<int>> G(p);
-    rep(i,M){
-        for(auto v : in[U[i]]){
-            if(v != C[i]) G[m[{v,U[i]}]].push_back(m[{C[i],V[i]}]);
-        }
-    }
-
-    int a = in[0].size();
-    vector<int> starts(a);
-    rep(i,a) starts[i] = i;
-
-    vector<int> dist = multi_source_bfs(G,starts);
-
-    int ans = inf;
-    int b = in[N - 1].size();
-    rep(i,b){
-        if(dist[p - i - 1] == -1) continue;
-        chmin(ans,dist[p - i - 1]);
-        //cout << minv[p - i - 1].first << " " << minv[p - i - 1].second << " " << dist[p - i - 1] << endl;
-    }
-    //cout << dist[m[{0,1}]] << endl;
-    if(ans == inf) cout << -1 << endl;
-    else cout << ans << endl;
-    //cout << p << a << b;
+    vector<int> dist = bfs(G,0);
+    //rep(i,N) cout << dist[i] << endl;
+    cout << dist[N - 1] << endl;
 }

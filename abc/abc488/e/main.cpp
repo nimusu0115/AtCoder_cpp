@@ -72,23 +72,57 @@ struct FenwickTree{
 
 using BIT = FenwickTree;
 
+// 値の大小関係を保ったまま、0～種類数-1の連続した整数へ変換する座標圧縮。
+template<class T>
+struct BITCoordinateCompression{
+    vector<T> values;
+
+    // dataに含まれる値をソートし、重複を取り除いて前計算する。
+    explicit BITCoordinateCompression(const vector<T>& data) : values(data){
+        sort(values.begin(),values.end());
+        values.erase(unique(values.begin(),values.end()),values.end());
+    }
+
+    // valueを圧縮した後の番号を返す。前提: valueはdataに含まれている。
+    int get(const T& value) const{
+        return static_cast<int>(lower_bound(values.begin(),values.end(),value) - values.begin());
+    }
+
+    // data全体を圧縮後の番号へ変換して返す。
+    vector<int> compress(const vector<T>& data) const{
+        vector<int> res;
+        res.reserve(data.size());
+        for(const T& value : data) res.push_back(get(value));
+        return res;
+    }
+
+    // 圧縮後の番号 index に対応する元の値を返す。
+    const T& value(int index) const{
+        return values[index];
+    }
+
+    // 異なる値の種類数を返す。
+    int size() const{
+        return static_cast<int>(values.size());
+    }
+};
+
 // i < j かつ a[i] > a[j] となる組の数(転倒数)を O(N log N) で返す。
 // 座標圧縮するので負数や重複があってもよい。元の配列は変更しない。
 template<class T>
-ll inversion_count(const vector<T>& a){
-    vector<T> xs = a;
-    sort(xs.begin(),xs.end());
-    xs.erase(unique(xs.begin(),xs.end()),xs.end());
+ll inversion_count(const vector<T>& A){
+    int N = A.size();
+    BITCoordinateCompression<T> cc(A);
+    vector<int> B = cc.compress(A);
 
-    BIT freq(xs.size());
-    ll res = 0;
-    for(int i = (int)a.size() - 1;i >= 0;i--){
-        int pos = lower_bound(xs.begin(),xs.end(),a[i]) - xs.begin();
-        // 右側にある a[i] 未満の要素だけを数える。
-        res += freq.sum(pos);
-        freq.add(pos,1);
+    BIT bit(cc.size());
+    ll ans = 0;
+    rrep(i,N){
+        // 右側にある A[i] 未満の要素だけを数える。
+        ans += bit.sum(B[i]);
+        bit.add(B[i],1);
     }
-    return res;
+    return ans;
 }
 
 ll solve(vector<ll> &A,ll x){

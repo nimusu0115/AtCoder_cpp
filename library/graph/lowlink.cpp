@@ -1,6 +1,9 @@
 #include<bits/stdc++.h>
 using namespace std;
 
+// 入力例は main() 内に貼る。rep は普段のテンプレートのものを使う。
+// #define rep(i,n) for(long long i = 0;i < n;i++)
+
 // 無向グラフの橋（入力辺ID）・関節点（頂点ID）。O(V+E)、再帰なし。
 // 非連結・多重辺・自己ループ可。親頂点ではなく親辺IDだけを除外する。
 struct Lowlink{
@@ -56,3 +59,17 @@ struct Lowlink{
         for(int v = 0;v < N;v++) if(cut[v]) articulation.push_back(v);
     }
 };
+
+// Lowlink・無向グラフ（N M、続いて M 本の辺。頂点番号は1始まり）
+/*
+    int N,M;
+    cin >> N >> M;
+    vector<pair<int,int>> edges(M);
+    rep(i,M){
+        int u,v;
+        cin >> u >> v;
+        u--,v--;
+        edges[i] = {u,v};
+    }
+    Lowlink res(N,edges); // res.bridges は橋の添字、res.articulation は関節点の頂点番号（ともに0始まり）
+*/

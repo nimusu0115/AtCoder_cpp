@@ -1,6 +1,9 @@
 #include<bits/stdc++.h>
 using namespace std;
 
+// 入力例は main() 内に貼る。rep は普段のテンプレートのものを使う。
+// #define rep(i,n) for(long long i = 0;i < n;i++)
+
 // 閉路があれば空配列。空グラフも空配列。既定は辞書順最小、O(E+V log V)。
 // lexicographical=falseならqueueを使いO(V+E)。入力は有向グラフ。
 vector<int> topological_sort(const vector<vector<int>>& G,bool lexicographical = true){
@@ -37,3 +40,17 @@ vector<int> topological_sort(const vector<vector<int>>& G,bool lexicographical =
     if(static_cast<int>(order.size()) != N) return {};
     return order;
 }
+
+// トポロジカルソート・有向グラフ（N M、続いて M 本の辺。頂点番号は1始まり）
+/*
+    int N,M;
+    cin >> N >> M;
+    vector<vector<int>> G(N);
+    rep(i,M){
+        int u,v;
+        cin >> u >> v;
+        u--,v--;
+        G[u].push_back(v);
+    }
+    auto order = topological_sort(G); // N > 0 で order.empty() なら閉路あり
+*/

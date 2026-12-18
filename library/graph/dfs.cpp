@@ -1,6 +1,9 @@
 #include<bits/stdc++.h>
 using namespace std;
 
+// 入力例は main() 内に貼る。rep は普段のテンプレートのものを使う。
+// #define rep(i,n) for(long long i = 0;i < n;i++)
+
 struct DFSResult{
     vector<int> parent;
     vector<int> depth;
@@ -43,3 +46,33 @@ DFSResult dfs(const vector<vector<int>>& G,int start){
     }
     return res;
 }
+
+// 無向グラフ（N M、続いて M 本の辺。頂点番号は1始まり）
+/*
+    int N,M;
+    cin >> N >> M;
+    vector<vector<int>> G(N);
+    rep(i,M){
+        int u,v;
+        cin >> u >> v;
+        u--,v--;
+        G[u].push_back(v);
+        G[v].push_back(u); // 有向グラフならこの行を消す
+    }
+    auto res = dfs(G,0); // res.depth[v] != -1 なら頂点1から到達可能
+*/
+
+// 木（N、続いて N-1 本の辺。頂点番号は1始まり）
+/*
+    int N;
+    cin >> N;
+    vector<vector<int>> G(N);
+    rep(i,N - 1){
+        int u,v;
+        cin >> u >> v;
+        u--,v--;
+        G[u].push_back(v);
+        G[v].push_back(u);
+    }
+    auto res = dfs(G,0); // 頂点1を根とする。res.parent[v] が親、res.depth[v] が深さ
+*/
