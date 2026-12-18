@@ -5,7 +5,7 @@ using ll = long long;
 
 // 拡張ユークリッドの互除法。
 // ax + by = gcd(a,b) を満たす係数を x,y に格納し、gcd(a,b) を返す。
-long long extGCD(long long a, long long b, long long &x, long long &y) {
+ll extGCD(ll a,ll b,ll &x,ll &y){
     assert(a != LLONG_MIN && b != LLONG_MIN);
     if (b == 0) {
         x = a < 0 ? -1 : 1;
@@ -13,38 +13,27 @@ long long extGCD(long long a, long long b, long long &x, long long &y) {
         return a < 0 ? -a : a;
     }
 
-    long long x1, y1;
-    long long g = extGCD(b, a % b, x1, y1);
+    ll x1,y1;
+    ll g = extGCD(b,a % b,x1,y1);
 
     x = y1;
-    __int128 next_y = static_cast<__int128>(x1) - static_cast<__int128>(a / b) * y1;
-    assert(LLONG_MIN <= next_y && next_y <= LLONG_MAX);
-    y = static_cast<long long>(next_y);
+    y = x1 - (a / b) * y1;
 
     return g;
 }
 
 // 一次不定方程式 ax + by = c の特殊解を x,y に、gcd(|a|,|b|)を g に格納する。
 // 解が存在すれば true、存在しなければ false を返す。
-bool solveDiophantine(long long a, long long b, long long c, long long &x, long long &y, long long &g) {
-    assert(a != LLONG_MIN && b != LLONG_MIN);
+bool solveDiophantine(ll a,ll b,ll c,ll &x,ll &y,ll &g){
     if (a == 0 && b == 0) {
         x = y = g = 0;
         return c == 0;
     }
-    g = extGCD(abs(a), abs(b), x, y);
+    g = extGCD(a,b,x,y);
+    if(c % g != 0) return false;
 
-    if (c % g != 0) {
-        return false;
-    }
-
-    long long scale = c / g;
-    __int128 sx = static_cast<__int128>(x) * scale;
-    __int128 sy = static_cast<__int128>(y) * scale;
-    if (a < 0) sx = -sx;
-    if (b < 0) sy = -sy;
-    assert(LLONG_MIN <= sx && sx <= LLONG_MAX && LLONG_MIN <= sy && sy <= LLONG_MAX);
-    x = static_cast<long long>(sx); y = static_cast<long long>(sy);
-
+    ll scale = c / g;
+    x *= scale;
+    y *= scale;
     return true;
 }

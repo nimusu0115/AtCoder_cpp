@@ -61,12 +61,10 @@ vector<int> tree_centroids(const vector<vector<int>>& tree){
 vector<ll> tree_vertex_sums(const vector<vector<int>>& tree,const vector<ll>& weight,int root = 0){
     assert(tree.size() == weight.size());
     TreeInfo info(tree,root);
-    vector<ll> sum(tree.size());
+    vector<ll> sum = weight;
     for(int v : info.order){
-        __int128 value = weight[v];
-        if(info.parent[v] != -1) value += sum[info.parent[v]];
-        assert(LLONG_MIN <= value && value <= LLONG_MAX);
-        sum[v] = static_cast<ll>(value);
+        int p = info.parent[v];
+        if(p != -1) sum[v] += sum[p];
     }
     return sum;
 }

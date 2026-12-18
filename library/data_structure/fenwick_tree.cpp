@@ -1,6 +1,9 @@
 #include<bits/stdc++.h>
 using namespace std;
 using ll = long long;
+#define rep(i,n) for(ll i = 0;i < n;i++)
+#define rrep(i,n) for(ll i = n - 1;i >= 0;i--)
+
 // 1点加算と区間和を O(log N) で処理するFenwick Tree（BIT）。
 // 外部から指定する添字は0-indexed。
 struct FenwickTree{
@@ -56,50 +59,81 @@ struct FenwickTree{
 
 using BIT = FenwickTree;
 
-// i < j かつ a[i] > a[j] となる組の数(転倒数)を O(N log N) で返す。
+// 値の大小関係を保ったまま、0～種類数-1の連続した整数へ変換する座標圧縮。
+template<class T>
+struct BITCoordinateCompression{
+    vector<T> values;
+
+    // dataに含まれる値をソートし、重複を取り除いて前計算する。
+    explicit BITCoordinateCompression(const vector<T>& data) : values(data){
+        sort(values.begin(),values.end());
+        values.erase(unique(values.begin(),values.end()),values.end());
+    }
+
+    // valueを圧縮した後の番号を返す。前提: valueはdataに含まれている。
+    int get(const T& value) const{
+        return static_cast<int>(lower_bound(values.begin(),values.end(),value) - values.begin());
+    }
+
+    // data全体を圧縮後の番号へ変換して返す。
+    vector<int> compress(const vector<T>& data) const{
+        vector<int> res;
+        res.reserve(data.size());
+        for(const T& value : data) res.push_back(get(value));
+        return res;
+    }
+
+    // 圧縮後の番号 index に対応する元の値を返す。
+    const T& value(int index) const{
+        return values[index];
+    }
+
+    // 異なる値の種類数を返す。
+    int size() const{
+        return static_cast<int>(values.size());
+    }
+};
+
+
+// i < j かつ A[i] > A[j] となる組の数(転倒数)を O(N log N) で返す。
 // 座標圧縮するので負数や重複があってもよい。元の配列は変更しない。
 template<class T>
-ll inversion_count(const vector<T>& a){
-    vector<T> xs = a;
-    sort(xs.begin(),xs.end());
-    xs.erase(unique(xs.begin(),xs.end()),xs.end());
+ll inversion_count(const vector<T>& A){
+    int N = A.size();
+    BITCoordinateCompression<T> cc(A);
+    vector<int> B = cc.compress(A);
 
-    BIT freq(xs.size());
-    ll res = 0;
-    for(int i = (int)a.size() - 1;i >= 0;i--){
-        int pos = lower_bound(xs.begin(),xs.end(),a[i]) - xs.begin();
-        // 右側にある a[i] 未満の要素だけを数える。
-        res += freq.sum(pos);
-        freq.add(pos,1);
+    BIT bit(cc.size());
+    ll ans = 0;
+    rrep(i,N){
+        // 右側にある A[i] 未満の要素だけを数える。
+        ans += bit.sum(B[i]);
+        bit.add(B[i],1);
     }
-    return res;
+    return ans;
 }
 
-// i < j かつ L <= A[j] - A[i] <= R となる組の数。O(N log N)。
-// A は64bit以下の符号付き整数列。差と検索範囲は128bitで扱う。
+// i < j かつ A[j] - A[i] > R となる組の数。O(N log N)。
+// A[j], R, A[j] - R が ll に収まること。
 template<class T>
-ll generalized_inversion_count(const vector<T> &A,__int128 L,__int128 R){
-    static_assert(is_integral_v<T> && is_signed_v<T> && sizeof(T) <= 8);
-    const __int128 limit = (__int128)LLONG_MAX - LLONG_MIN;
-    L = max(L,-limit);
-    R = min(R,limit);
-    if(L > R) return 0;
-
+ll generalized_inversion_count(const vector<T>& A,ll R){
     int N = A.size();
-    vector<T> B = A;
-    sort(B.begin(),B.end());
-    B.erase(unique(B.begin(),B.end()),B.end());
 
-    BIT bit(B.size());
+    // 前半に A[j]、後半に A[j] - R を並べてまとめて圧縮する。
+    vector<ll> X(2 * N);
+    rep(j,N){
+        X[j] = A[j];
+        X[N + j] = X[j] - R;
+    }
+    BITCoordinateCompression<ll> cc(X);
+    vector<int> B = cc.compress(X);
+
+    BIT bit(cc.size());
     ll ans = 0;
-    for(int i = 0;i < N;i++){
-        // A[i] - R 以上 A[i] - L 以下の値を数える
-        int l = lower_bound(B.begin(),B.end(),A[i] - R) - B.begin();
-        int r = upper_bound(B.begin(),B.end(),A[i] - L) - B.begin();
-        ans += bit.sum(l,r);
-
-        int p = lower_bound(B.begin(),B.end(),A[i]) - B.begin();
-        bit.add(p,1);
+    rep(j,N){
+        // 左側にある A[i] < A[j] - R を満たす要素だけを数える。
+        ans += bit.sum(B[N + j]);
+        bit.add(B[j],1);
     }
     return ans;
 }

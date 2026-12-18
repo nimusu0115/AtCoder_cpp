@@ -128,6 +128,12 @@ void structure_tests() {
     WeightedUnionFind wide(3); assert(wide.unite(0,1,LLONG_MAX-5)); assert(wide.unite(1,2,-(LLONG_MAX-5)));
     assert(wide.diff(0,2)==0 && wide.diff(1,0)==-(LLONG_MAX-5));
     WeightedUnionFind negative(2); assert(negative.unite(0,1,LLONG_MIN)); assert(negative.diff(0,1)==LLONG_MIN);
+    // 根の差は1だが、w + delta[x] は LLONG_MAX を超える。
+    WeightedUnionFind offset(4);
+    assert(offset.unite(0,1,LLONG_MAX - 2));
+    assert(offset.unite(2,3,LLONG_MAX - 1));
+    assert(offset.unite(1,3,2));
+    assert(offset.diff(0,2) == 1);
     cout << "structures: 150 randomized weighted-UF and RMQ cases passed\n";
 }
 
@@ -165,6 +171,9 @@ void technique_tests() {
     }
     PrefixSum wide({-LLONG_MAX,LLONG_MAX,LLONG_MAX}); assert(wide.sum(1,2)==LLONG_MAX);
     PrefixSum2D p({{-LLONG_MAX,LLONG_MAX},{LLONG_MAX,0}}); assert(p.sum(1,0,2,2)==LLONG_MAX);
+    // 2行目の和だけが ll を超え、保存する累積和と答えは収まる。
+    PrefixSum2D rows({{-LLONG_MAX,0},{LLONG_MAX,LLONG_MAX}});
+    assert(rows.sum(1,1,2,2) == LLONG_MAX);
     Imos im(2); im.add(0,2,-LLONG_MAX); assert((im.build()==vector<ll>{-LLONG_MAX,-LLONG_MAX}));
     Imos2D im2(1,1); im2.add(0,0,1,1,-LLONG_MAX); assert(im2.build()[0][0]==-LLONG_MAX);
     cout << "techniques: 200 randomized prefix/imos/Z cases passed\n";

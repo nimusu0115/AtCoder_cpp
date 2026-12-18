@@ -83,14 +83,9 @@ bool point_touch(const Box& a, const Box& b) {
 }
 
 // 共通体積。各軸の幅と最終体積がlong longに収まること。
-// 積は範囲を確認しながら計算する（3軸を一度に掛けない）。
 ll box_volume_from_widths(ll x, ll y, ll z) {
     if(x == 0 || y == 0 || z == 0) return 0;
-    __int128 xy = static_cast<__int128>(x)*y;
-    assert(xy <= numeric_limits<ll>::max());
-    __int128 xyz = xy*z;
-    assert(xyz <= numeric_limits<ll>::max());
-    return static_cast<ll>(xyz);
+    return x * y * z;
 }
 
 // min={x下端,y下端,z下端}, max={x上端,y上端,z上端}。O(1)。

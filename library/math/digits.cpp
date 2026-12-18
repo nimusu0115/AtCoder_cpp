@@ -20,17 +20,9 @@ ll pw(ll a,ll b){
     assert(b >= 0);
     ll res = 1;
     while(b > 0){
-        if(b & 1){
-            __int128 value = static_cast<__int128>(res) * a;
-            assert(LLONG_MIN <= value && value <= LLONG_MAX);
-            res = static_cast<ll>(value);
-        }
+        if(b & 1) res *= a;
         b >>= 1;
-        if(b){
-            __int128 value = static_cast<__int128>(a) * a;
-            assert(value <= LLONG_MAX);
-            a = static_cast<ll>(value);
-        }
+        if(b > 0) a *= a;
     }
     return res;
 }

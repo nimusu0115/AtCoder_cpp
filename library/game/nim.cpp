@@ -20,7 +20,8 @@ bool Knim(const vector<ll>& heaps,ll K) {
     ll nim_sum = 0;
     for (ll count : heaps) {
         assert(count >= 0);
-        nim_sum ^= static_cast<ll>(count % (static_cast<__int128>(K) + 1));
+        if(count > K) count %= K + 1;
+        nim_sum ^= count;
     }
 
     return nim_sum != 0;
