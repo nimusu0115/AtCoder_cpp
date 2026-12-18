@@ -114,6 +114,7 @@ HLDの `.pos[v]` は頂点→配列位置、`.vertex[i]` はその逆。`.path(u
 | [weighted_union_find.cpp](data_structure/weighted_union_find.cpp) / ポテンシャル差制約 | `WeightedUnionFind(n)` | 構築O(n)、操作ならしO(α(n)) / O(n) | `.unite(x,y,w)`はp[y]-p[x]=wを追加、矛盾ならfalse。`.diff(x,y)`は`optional<long long>`、非連結はnullopt。`.same/.size/.root/.weight`あり。`u.unite(0,1,7); auto d=u.diff(0,1);` |
 | [fenwick_tree.cpp](data_structure/fenwick_tree.cpp) / 点加算・区間和 | `BIT(n)`（`FenwickTree(n)` と同じ）、`.add(i,x)`、`.sum(r)`、`.sum(l,r)` | 構築O(n)、操作O(log n) / O(n) | 和・内部部分和がlong long内。`.lower_bound(x)`はprefix>=xとなる最小添字、なければn（x<=0なら0）。下限探索時は全要素非負。`BIT f(3); f.add(0,4); auto x=f.sum(0,2);` |
 | [fenwick_tree.cpp](data_structure/fenwick_tree.cpp) / 転倒数 | `inversion_count(a)` → `i < j` かつ `a[i] > a[j]` の組数（long long） | O(n log n) / O(n) | 座標圧縮込み。負数・重複可。入力は変更しない。`vector<int> a = {3,1,2,1}; auto ans = inversion_count(a); // 4` |
+| 同上 / 一般化転倒数 | `generalized_inversion_count(a,L,R)` → `i < j` かつ `L <= a[j] - a[i] <= R` の組数（long long） | O(n log n) / O(n) | 64bit以下の符号付き整数列。両端を含み、L > R なら0。累積和に適用する [ABC484 E の提出例](examples/abc484_e.cpp)。 |
 | [pb_ds.cpp](data_structure/pb_ds.cpp) / 順序統計木 | `ordered_set<int> s;`、`s.order_of_key(x)` は x 未満の個数、`s.find_by_order(k)` は昇順 k 番目のイテレータ | 操作 O(log n) / O(n) | 0始まり、範囲外は end()。重複には `ordered_set<pair<int,int>>` に {値,固有ID} を入れる。 |
 | 同上 / 転倒数 | `inversion_count_pbds(a)` → long long | O(n log n) / O(n) | 座標圧縮不要。負数・重複可。 |
 | 同上 / ハッシュ表 | `gp_hash_table<int,int> freq;` または `cc_hash_table<int,int> freq;` | 検索・更新は平均 O(1) / O(n) | `freq[x]++;`。第3引数でハッシュ関数を指定可能。 |

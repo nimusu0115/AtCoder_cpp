@@ -37,6 +37,7 @@ def main():
             exe = temp / (source.stem + suffix)
             run([args.compiler, *flags, source, '-o', exe])
             fixtures = {
+                'abc484_e.cpp': ('5 -2 3\n3 -1 -4 -1 5\n', '8\n'),
                 'scc_pairs.cpp': ('4 5\n1 2\n2 1\n2 3\n3 4\n4 3\n', '2\n'),
                 'digit_dp.cpp': ('20\n', '6\n'),
             }
