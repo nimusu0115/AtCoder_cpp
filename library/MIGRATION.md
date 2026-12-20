@@ -26,7 +26,7 @@
 | InsertionVolume.cpp | 2個/3個の直方体共通体積 O(1) | rectと統合、配列APIを維持、main除去。積を128bit化し返却範囲を確認 |
 | digitDP.cpp | 特定3条件の桁DP O(L×2×3×1024×10) | 汎用ではなく問題固有例。505桁の固定配列を2層に縮小、独立関数+使用例へ。`dp/digit_dp.cpp` |
 | CoordinateCompression.cpp | 構築O(N log N)、検索O(log N) | 既存API維持。`techniques/coordinate_compression.cpp` |
-| Shakutori.cpp | 非負列の個数/最短O(N)、種類数O(N log N) | API維持。和の中間値を128bit化。`techniques/two_pointers.cpp` |
+| Shakutori.cpp | 非負列の個数/最短O(N)、種類数O(N log N) | `techniques/two_pointers.cpp` の各関数で右端を配列化。既存の集計APIも維持。追加空間O(N)。 |
 | nim.cpp | 通常/上限付きNim O(N) | API維持、main/不要マクロ除去、K+1のオーバーフロー対処。`game/nim.cpp` |
 
 ## Phase 2: 設計

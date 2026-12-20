@@ -14,14 +14,14 @@
 
 ```text
 library/
-  graph/           探索・最短路・SCC・DAG・最小全域森・Lowlink
+  graph/           探索・極大木・二部グラフ判定・最短路・SCC・DAG・最小全域森・Lowlink
   tree/            基本情報・直径・LCA・Euler Tour・HLD・全方位木DP
   data_structure/  UF・重み付きUF・Fenwick（BIT）・転倒数・RMQ・Sparse Table・GNU pb_ds
   math/            篩・累乗・逆元・拡張GCD・二項係数・桁操作
   string/          Manacher・ACL Z-algorithm
   geometry/        偏角・軸平行矩形/直方体
   dp/              LIS・LCS・編集距離・問題固有の桁DP例
-  techniques/      マージソートによる転倒数・圧縮・尺取り・累積和・いもす
+  techniques/      マージソートによる転倒数・圧縮・尺取り・Mo's Algorithm・オフラインBIT・累積和・いもす
   game/            Nim
   examples/        main付き実行例（提出時は本体を貼り付ける）
   tests/           再現可能なランダム/境界/大規模テスト
@@ -48,6 +48,8 @@ library/
 | 同上 / 4近傍グリッド | `grid_bfs(vector<string>,{y,x},wall='#')` → 2D距離 | O(HW) / O(HW) | 長方形。壁/範囲外の始点なら全-1。`auto d=grid_bfs({"..","#."},{0,0});` |
 | 同上 / グリッド多始点BFS | `grid_multi_source_bfs(G,starts,wall='#')` → 最も近い始点からの2D距離 | O(HW+K) / O(HW) | startsはvector<pair<int,int>>の{行,列}。壁/範囲外の始点は無視、重複可。有効な始点なしなら全-1。`auto d=grid_multi_source_bfs(G,{{0,0},{2,3}});` |
 | [dfs.cpp](graph/dfs.cpp) / 到達・探索木・入出時刻 | `dfs(g,s)` → `DFSResult` | O(n+m) / O(n) | `.parent/.depth/.tin/.tout`は未到達-1。`.preorder/.postorder`は頂点列。根の親-1、深さ0。`auto r=dfs(g,0);` |
+| [spanning_tree.cpp](graph/spanning_tree.cpp) / 極大木（全域木） | `auto res = spanning_tree(G,root);` → `SpanningTreeResult` | O(n+m) / O(n) | 無向グラフをBFS。根は既定で0。非連結なら全域森。`res.tree` は隣接リスト、`parent` は親（根は-1）、`depth` は各根からの最短辺数、`roots` は根の一覧。 |
+| [bipartite.cpp](graph/bipartite.cpp) / 二部グラフ判定 | `auto res = bipartite(G);` → `BipartiteResult` | O(n+m) / O(n) | 無向・非連結可。`res.ok` が真なら `color[v]` は色（0/1）、`component[v]` は連結成分番号、`cnt[k][c]` は成分 k の色 c の頂点数。偽なら各配列は空。 |
 | [shortest_path.cpp](graph/shortest_path.cpp) / Dijkstra | `dijkstra(wg,s)` → `vector<long long>`距離 | O((n+m)log(m+2)) / O(n+m) | `wg[v]`は`pair<int,long long>{to,cost}`。非負辺、有限距離<LLONG_MAX。未到達・表現範囲外はLLONG_MAX。`auto d=dijkstra(wg,0);` |
 | 同上 / 0-1 BFS | `zero_one_bfs(g01,s)` → `vector<int>`距離 | O(n+m) / O(n+m) | `g01[v]`は`pair<int,int>{to,0または1}`。未到達-1。`auto d=zero_one_bfs(g01,0);` |
 | [scc.cpp](graph/scc.cpp) / 強連結成分 | `scc(g)` → 各頂点の成分ID | O(n+m) / O(n+m) | 反復Kosaraju。IDは0始まり、成分間辺はID昇順。`auto id=scc(g); bool mutual=id[u]==id[v];` |
@@ -65,15 +67,17 @@ SCCの相互到達ペア数を求める元の使用例は [examples/scc_pairs.cp
 | ファイル / 用途 | API・入力 → 結果 | 時間 / 空間 | 条件・使用例 |
 |---|---|---|---|
 | [tree_basics.cpp](tree/tree_basics.cpp) / 根付き木・木DP順序 | `TreeInfo(tree,root=0)` | 構築O(n) / O(n) | `.parent/.depth/.subtree_size/.order`。根の親-1。`TreeInfo t(tree);`、`t.order`の逆順で子から親へDP |
+| 同上 / パスの頂点列 | `t.path_vertices(u,v)` → `vector<int>` | 時間・空間ともに O(k)（k は返す頂点数） | 親をたどり、u から v の順で両端を含めて返す。u と v が同じなら `{u}`。 |
 | 同上 / 木の重心 | `tree_centroids(tree)` → `vector<int>` | O(n) / O(n) | **TreeInfoもコピー**。重心を頂点番号の昇順で返す。非空木は1個か2個、空木は空配列。`auto centers=tree_centroids(tree);` |
 | 同上 / 頂点重み経路和 | `tree_vertex_sums(tree,weights,root=0)` → `vector<long long>` | O(n) / O(n) | **TreeInfoもコピー**。始点を含む。負の重み可、各経路和はlong long内。`auto sums=tree_vertex_sums(tree,weights);` |
 | 同上 / 無重み木の直径 | `tree_diameter(tree)` → `TreeDiameter` | O(n) / O(n) | 結果型もコピー。`.from/.to/.length/.path`、lengthは辺数。空木は端点-1・長さ0・空パス。`auto d=tree_diameter(tree);` |
 | [lca.cpp](tree/lca.cpp) / 二分ダブリング | `LCA(tree,root=0)` | 構築O(n log n)、問合せO(log n) / O(n log n) | `.query(u,v)`=LCA、`.distance(u,v)`=辺数、`.ancestor(v,k)`=k個上（なければ-1）。k>=0。`LCA l(tree); int a=l.query(u,v);` |
 | [euler_tour.cpp](tree/euler_tour.cpp) / 部分木の平坦化 | `EulerTour(tree,root=0)` | 構築O(n)、祖先判定O(1) / O(n) | `.tin/.tout/.order`、部分木`[tin[v],tout[v])`。`e.order[i]`で逆引き。`.is_ancestor(u,v)`。**頂点を一度ずつ並べる方式**で、2n-1の歩行列は生成しない |
 | [hld.cpp](tree/hld.cpp) / パス・部分木分解 | `HLD(tree,root=0)` | 構築O(n)、LCA/パスO(log n)、部分木O(1) / O(n) | `.lca(u,v)`、`.path(u,v,edge=false)`、`.subtree(v,edge=false)`。例は後述 |
+| 同上 / パスの頂点列 | `hld.path_vertices(u,v)` → `vector<int>` | 時間・空間ともに O(k)（k は返す頂点数） | u から v の順で両端を含む。u と v が同じなら `{u}`。 |
 | [rerooting.cpp](tree/rerooting.cpp) / 全方位木DP | `rerooting(g,identity,merge,add_vertex,lift,root=0)` → 全根のDP配列 | 各操作O(1)ならO(n) / O(n) | `g[v]`=`{to,edge_id}`、同じ無向辺の両側は同じID。mergeは結合則・単位元を持つ。可換性不要。例は後述 |
 
-選択目安: 親と木DP順だけなら `TreeInfo`。LCAとk個上の祖先なら `LCA`。
+親・木DP順・パスの頂点列には `TreeInfo`。LCAとk個上の祖先なら `LCA`。
 部分木区間だけなら `EulerTour`。パス集約も必要なら `HLD`。
 これらは独立しており、LCAだけの問題にHLDは不要。HLDはLCAも求められるが、k個上の祖先APIは持たない。
 
@@ -131,13 +135,37 @@ union by sizeと経路圧縮を使う。UFのrootのみ再帰だが、経路圧�
 | ファイル / 用途 | API・入力 → 結果 | 時間 / 空間 | 条件・使用例 |
 |---|---|---|---|
 | [combination.cpp](math/combination.cpp) / 二項係数 | `Combination<Mint>(max_n)`、`.com(n,k)` → Mint | 構築O(max_n+log mod)、問合せO(1) / O(max_n) | 素数mod、0<=max_n<mod。n<0/k<0/k>nなら0。それ以外はn<=max_n。`Combination<atcoder::modint998244353> c(1000); auto x=c.com(10,3);` |
+| 同上 / n が大きい二項係数 | `LargeCombination<Mint>(max_k)`、`.com(n,k)` → Mint | 構築O(max_k+log mod)、問合せO(min(k,n-k)+1) / O(max_k) | n は mod 以上でも可。素数mod、0<=max_k<mod。選べない場合は0。それ以外は min(k,n-k)<=max_k。 |
 | [prime.cpp](math/prime.cpp) / 篩・素因数分解 | `Eratosthenes(N)` | 構築O(N log log N) / O(N) | N>=0。`.is_prime(x)` O(1)、`.factorize(x)` O(log x)→`{素因数,指数}`列、`.divisors(x)`→昇順約数（d個ならO(log x+d log d)）。`.primes/.min_factor`も保持。分解は1<=x<=N。`Eratosthenes e(100); auto f=e.factorize(84);` |
 | [mod_pow.cpp](math/mod_pow.cpp) / modular累乗・素数逆元 | `modpow(a,b,mod)`、`modinv(a,mod)` → long long | O(log b)、逆元O(log mod) / O(1) | b>=0,mod>=1。逆元は素数mod>=2かつa%mod!=0。負a可、積は128bit。`auto x=modpow(-2,10,998244353);`。一般のmod演算にはACL modint推奨 |
 | [extended_gcd.cpp](math/extended_gcd.cpp) / 拡張GCD | `extGCD(a,b,x,y)` → 非負gcd、x/yへ係数出力 | O(log(max(abs(a),abs(b))+1)) / 同じ深さの再帰 | ax+by=g、a=b=0も可。a,bはLLONG_MIN以外。`long long x,y; auto g=extGCD(12,18,x,y);` |
 | 同上 / 一次不定方程式 | `solveDiophantine(a,b,c,x,y,g)` → 解の有無 | 同上 | **extGCDもコピー**。解があればax+by=c、g=gcd。選ばれる特殊解がlong long内。a=b=0はc=0のみ解あり。`long long x,y,g; bool ok=solveDiophantine(3,5,1,x,y,g);` |
 | [digits.cpp](math/digits.cpp) / 桁数・整数累乗・回文 | `keta(x,base)`→桁数、`pw(a,b)`→整数累乗、`iskaibun(x,base)`→bool、`make_kaibun(x)`→set | 桁数/判定O(log_base(x+1))、累乗O(log b)、生成O(x log(x+1)) | x>=0,base>=2。0は1桁。pwはb>=0・結果long long内、0^0=1。生成は1..xを左半分とする十進回文で、long long内のみ返す。`bool p=iskaibun(121,10); auto s=make_kaibun(100);` |
 
-Combinationは必要な範囲の階乗・逆階乗だけを保持する。dynamic_modintを使う場合は構築後にmodを変えない。
+### 組合せの使い方
+
+n が大きく k が小さい場合は、同じファイルの `LargeCombination` だけを貼る。例えば n が10億、k が100万なら、100万までの逆階乗だけを保存する。
+
+```cpp
+using mint = atcoder::modint998244353;
+LargeCombination<mint> comb(1000000);
+cout << comb.com(1000000000,1000000).val() << endl; // 961724240
+```
+
+複数回呼ぶときは各回の `min(k,n-k)` の合計に比例して乗算が増える。n が小さく、何度も問い合わせる場合は次の通常版が便利。
+
+[combination.cpp](math/combination.cpp) の `Combination` を `main` の前に貼る。
+前計算の上限は、`comb.com(n,k)` の第1引数に渡す最大の値にする。例えば格子の最短経路なら `H + W - 2` まで必要。
+
+```cpp
+using mint = atcoder::modint998244353;
+Combination<mint> comb(10);          // ループの外で一度だけ作る
+mint ans = comb.com(5,2);            // 10
+ans += comb.com(10,3);               // 120 を足す
+cout << ans.val() << endl;           // 130
+```
+
+法が 1000000007 なら `atcoder::modint1000000007` を使う。`dynamic_modint` は構築後に法を変えない。
 
 ## DP
 
@@ -187,12 +215,50 @@ vectorの要素はコピー可能とする。stringは文字コードのbyte単�
 | [digit_dp.cpp](dp/digit_dp.cpp) / 特定条件の桁DP例 | `count_digit_conditions(S)` → modint998244353 | O(L×2×3×1024×10) / O(2×3×1024) | **汎用桁DPではない**。「使用数字3種類」「桁和が3の倍数」「数字3を含む」のちょうど1つを満たす1..S。先頭0可、空/0は0。`auto x=count_digit_conditions("100");`。実行例はexamples/digit_dp.cpp |
 | [inversion_count_merge.cpp](techniques/inversion_count_merge.cpp) / 転倒数 | `inversion_count_merge(a)` → `i < j` かつ `a[i] > a[j]` の組数（long long） | O(n log n) / O(n) | マージソート版。座標圧縮不要。入力は変更しない。`vector<int> a = {3,1,2,1}; auto ans = inversion_count_merge(a); // 4` |
 | [coordinate_compression.cpp](techniques/coordinate_compression.cpp) / 座標圧縮 | `CoordinateCompression<T>(a)`、`.get(x)/.compress(a)/.value(i)/.size()` | 構築O(n log n)、get O(log n)、compress O(k log n)、value/size O(1) / O(n) | getの値は元データに存在するもの。`CoordinateCompression<int> c(vector<int>{9,2,9}); int i=c.get(9);` |
-| [two_pointers.cpp](techniques/two_pointers.cpp) / 尺取り | `count_subarrays_sum_at_most(a,K)`→long long個数、`min_subarray_length_sum_at_least(a,K)`→最短長（なし-1） | O(n) / O(1) | 非負long long配列、空区間は数えない。Kは任意。中間和は128bit。`auto count=count_subarrays_sum_at_most({1,2,3},3);` |
-| 同上 / 種類数制限 | `longest_subarray_at_most_k_distinct(a,K)` → 最長長 | O(n log(n+1)) / O(n) | 符号自由、比較可能な型。K<=0で0。`int len=longest_subarray_at_most_k_distinct(vector<int>{1,2,1},2);` |
+| [two_pointers.cpp](techniques/two_pointers.cpp) / 尺取り | `right_sum_at_most(A,K)`、`right_sum_at_least(A,K)` → `vector<int> R` | O(n) / O(n) | 非負の `vector<ll>`。各 l で区間和が K 以下となる最大の r、または K 以上となる最小の r を返す。半開区間 `[l,r)`、空でない解がなければ `R[l] = l`。[個数の求め方](examples/two_pointers.cpp) |
+| 同上 / 種類数制限 | `right_distinct_at_most(A,K)` → `vector<int> R` | O(n log(n+1)) / O(n) | 配列・文字列に対応。各 l で異なる値が K 種類以下となる最大の r。解なしは同じく `R[l] = l`。長さは `R[l] - l`。 |
+| [mo.cpp](techniques/mo.cpp) / Mo's Algorithm | `Mo mo(N);`、`mo.add(l,r)`、`mo.run(state)` | O(N√Q + Q log(Q+1)) / O(Q) | 配列の更新なし。状態の各操作が O(1) の場合。状態のメモリは別途必要。[区間内の種類数](examples/mo_distinct.cpp) |
+| [offline_bit.cpp](techniques/offline_bit.cpp) / 区間内の種類数 | `OfflineBIT bit(N);`、`bit.add(l,r)`、`bit.distinct(A)` → vector<int> | O((N+Q) log(N+1)) / O(N+Q) | ACLのfenwick_treeを使用。配列の更新なし。半開区間 [l,r) の答えを登録順に返す。 |
+| 同上 / 同じ値のペア数 | `bit.equal_pairs(A)` → vector<long long> | O((N√N+Q) log(N+1) + Q√N) / O(N+Q) | 出現回数で平方分割。頻出値は累積和、残りはBITで集計。ペア数だけならMo法も使える。 |
 | [prefix_sum.cpp](techniques/prefix_sum.cpp) / 累積和 | `PrefixSum(a)`、`.sum(l,r)` → long long | 構築O(n)、問合せO(1) / O(n) | 保存する各prefixと返却値がlong long内。空配列可。`PrefixSum p({2,-1,4}); auto s=p.sum(1,3);` |
 | 同上 / 二次元累積和 | `PrefixSum2D(a)`、`.sum(y1,x1,y2,x2)` → long long | 構築O(HW)、問合せO(1) / O(HW) | 長方形。[y1,y2)×[x1,x2)。空vectorは0×0として扱う。保存prefix/返却値はlong long内。`PrefixSum2D p({{1,2},{3,4}}); auto s=p.sum(0,0,2,1);` |
 | [imos.cpp](techniques/imos.cpp) / 区間・矩形加算 | `Imos(n)`、`.add(l,r,x)`、`.build()`→vector<long long>。`Imos2D(h,w)`、`.add(y1,x1,y2,x2,x)`、`.build()`→2D配列 | 構築/build O(n)またはO(HW)、add O(1) / 同じ | 差分・累積和の計算途中も含めてlong long内。空区間・空配列可。buildは何度でも可能、その後の追加も可。`Imos im(5); im.add(1,4,2); auto a=im.build();` |
 | [nim.cpp](game/nim.cpp) / Nimの勝敗 | `nim(heaps)`、`Knim(heaps,K)` → 先手必勝bool | O(n) / O(1) | 非負long longの山、K>=1。通常Nimと1手1..K個を除くゲーム。全山0ならfalse。`bool win=Knim({3,5},2);` |
+
+### BITでクエリを先読みする例
+
+右端 r ごとにクエリをまとめ、各値の最後の出現位置だけに1を置く。
+その位置が l 以上なら、その値は [l,r) に少なくとも1回現れる。
+
+```cpp
+vector<int> A = {1,2,1,1,2};
+OfflineBIT bit(A.size());
+bit.add(0,5);
+bit.add(1,4);
+bit.add(2,3);
+auto kinds = bit.distinct(A);    // {2,2,1}
+auto pairs = bit.equal_pairs(A); // {4,1,0}
+```
+
+### Mo's Algorithm の使い方
+
+全クエリを先に読めて、区間の端を1つ動かすたびに答えを更新できるときに使う。
+[実装例](examples/mo_distinct.cpp) の `Distinct` を問題に合わせて書き換える。
+
+```cpp
+Mo mo(N);
+rep(i,Q){
+    int l,r;
+    cin >> l >> r;
+    mo.add(l - 1,r); // 1始まりの閉区間 [l,r] を0始まりの半開区間に変換
+}
+auto ans = mo.run(Distinct(B,cc.size())); // B は座標圧縮後の配列
+rep(i,Q) cout << ans[i] << '\n';
+```
+
+- 空区間から始め、`add(i)` で添字 i を追加し、`erase(i)` で削除する。`answer()` は現在の答えを値で返す。
+- `ans[i]` は i 番目に登録した区間の答え。空区間や重複した区間も登録できる。
+- 左右で更新方法が違う場合は `for(auto q : mo.ordered_queries())` で回し、`run` の4つの while を個別に書き換えて `ans[q.id]` に保存する。
 
 ## ACLとの使い分け
 

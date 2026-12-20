@@ -2,77 +2,94 @@
 using namespace std;
 using ll = long long;
 
-// すべての要素が非負の配列について、総和がK以下となる連続部分配列の個数を返す。
-// 左端と右端をそれぞれ一方向に動かすため、計算量は O(N)。
+// 各左端 l に対して、空でない半開区間 [l,r) の右端を R[l] に格納する。
+// 条件を満たす区間がなければ R[l] = l。区間の長さは R[l] - l。
+
+// 非負の配列で、区間和が K 以下となる最大の r。O(N)。
+vector<int> right_sum_at_most(const vector<ll>& A,ll K){
+    int N = A.size();
+    vector<int> R(N);
+    int r = 0;
+    ll sum = 0;
+    for(int l = 0;l < N;l++){
+        while(r < N && A[r] <= K - sum){
+            sum += A[r];
+            r++;
+        }
+        R[l] = r;
+
+        if(l == r) r++;
+        else sum -= A[l];
+    }
+    return R;
+}
+
+// 非負の配列で、区間和が K 以上となる最小の r。O(N)。
+vector<int> right_sum_at_least(const vector<ll>& A,ll K){
+    int N = A.size();
+    vector<int> R(N);
+    int r = 0;
+    ll sum = 0;
+    for(int l = 0;l < N;l++){
+        // A[r] を足すと初めて K 以上になる位置で止める。
+        while(r < N && A[r] < K - sum){
+            sum += A[r];
+            r++;
+        }
+        if(r == N) R[l] = l;
+        else R[l] = r + 1;
+
+        if(l == r) r++;
+        else sum -= A[l];
+    }
+    return R;
+}
+
+// 異なる値が K 種類以下となる最大の r。文字列にも使える。O(N log N)。
+template<class T>
+vector<int> right_distinct_at_most(const T& A,int K){
+    int N = A.size();
+    vector<int> R(N);
+    map<typename T::value_type,int> cnt;
+    int r = 0;
+    for(int l = 0;l < N;l++){
+        while(r < N && ((int)cnt.size() < K || cnt.count(A[r]))){
+            cnt[A[r]]++;
+            r++;
+        }
+        R[l] = r;
+
+        if(l == r) r++;
+        else if(--cnt[A[l]] == 0) cnt.erase(A[l]);
+    }
+    return R;
+}
+
+// 使用例1：区間和が K 以下となる区間の総数。
 ll count_subarrays_sum_at_most(const vector<ll>& A,ll K){
-    int N = static_cast<int>(A.size());
-    int right = 0;
-    __int128 sum = 0;
-    ll res = 0;
-
-    for(int left = 0;left < N;left++){
-        while(right < N && sum + A[right] <= K){
-            sum += A[right];
-            right++;
-        }
-
-        // 右端を left～right-1 とする区間が条件を満たす。
-        res += right - left;
-
-        if(right == left){
-            // A[left]単体でも条件を満たさない場合は、両端を次へ進める。
-            right++;
-        }
-        else{
-            sum -= A[left];
-        }
-    }
-    return res;
+    auto R = right_sum_at_most(A,K);
+    ll ans = 0;
+    for(int l = 0;l < (int)R.size();l++) ans += R[l] - l;
+    return ans;
 }
 
-// すべての要素が非負の配列について、総和がK以上となる最短の連続部分配列長を返す。
-// 条件を満たす区間が存在しない場合は -1。計算量は O(N)。
+// 使用例2：区間和が K 以上となる最短の長さ。存在しなければ -1。
 int min_subarray_length_sum_at_least(const vector<ll>& A,ll K){
-    int N = static_cast<int>(A.size());
-    int left = 0;
-    int res = N + 1;
-    __int128 sum = 0;
-
-    for(int right = 0;right < N;right++){
-        sum += A[right];
-
-        while(left <= right && sum >= K){
-            res = min(res,right - left + 1);
-            sum -= A[left];
-            left++;
-        }
+    auto R = right_sum_at_least(A,K);
+    int N = A.size();
+    int ans = N + 1;
+    for(int l = 0;l < N;l++){
+        if(R[l] > l) ans = min(ans,R[l] - l);
     }
-
-    if(res == N + 1) return -1;
-    return res;
+    if(ans == N + 1) return -1;
+    return ans;
 }
 
-// 異なる値がK種類以下となる、最長の連続部分配列長を返す。
-// 要素の大小や符号には制限がない。計算量は O(N log N)。
+// 使用例3：異なる値が K 種類以下となる最長の長さ。
 template<class T>
 int longest_subarray_at_most_k_distinct(const vector<T>& A,int K){
-    if(K < 0) return 0;
-
-    int N = static_cast<int>(A.size());
-    int left = 0;
-    int res = 0;
-    map<T,int> count;
-
-    for(int right = 0;right < N;right++){
-        count[A[right]]++;
-
-        while(static_cast<int>(count.size()) > K){
-            count[A[left]]--;
-            if(count[A[left]] == 0) count.erase(A[left]);
-            left++;
-        }
-
-        res = max(res,right - left + 1);
-    }
-    return res;
+    auto R = right_distinct_at_most(A,K);
+    int ans = 0;
+    for(int l = 0;l < (int)R.size();l++) ans = max(ans,R[l] - l);
+    return ans;
 }

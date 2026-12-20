@@ -36,6 +36,25 @@ struct TreeInfo{
             subtree_size[parent[v]] += subtree_size[v];
         }
     }
+
+    // u から v までの頂点列を両端を含めて返す。頂点数を K として O(K)。
+    vector<int> path_vertices(int u,int v) const{
+        vector<int> path,tail;
+        // 深い側から親をたどり、合流した頂点は一度だけ加える。
+        while(u != v){
+            if(depth[u] >= depth[v]){
+                path.push_back(u);
+                u = parent[u];
+            }
+            else{
+                tail.push_back(v);
+                v = parent[v];
+            }
+        }
+        path.push_back(u);
+        path.insert(path.end(),tail.rbegin(),tail.rend());
+        return path;
+    }
 };
 
 // 連結無向木の重心を頂点番号の昇順で返す。空木は空配列、それ以外は1個か2個。

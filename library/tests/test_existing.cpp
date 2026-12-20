@@ -130,12 +130,24 @@ void structure_tests() {
 void math_tests() {
     using Mint = atcoder::modint998244353;
     Combination<Mint> comb(200), zero(0);
+    LargeCombination<Mint> large(1000000);
+    assert(large.com(1000000000,1000000) == Mint(961724240));
+    assert(large.com(Mint::mod(),1) == 0);
+    assert(large.com(Mint::mod()+5,2) == 10);
+    assert(large.com(Mint::mod()+1,3) == 0);
+    assert(large.com(10000000000LL,9999999999LL) == Mint(10000000000LL));
+    assert(large.com(-1,0) == 0 && large.com(2,-1) == 0);
+    assert(LargeCombination<Mint>(0).com(0,0) == 1);
     Combination<Mint> million(1000000);
     assert(million.com(1000000,1)==Mint(1000000) && million.com(1000000,1000000)==Mint(1));
     assert(zero.com(0,0) == Mint(1) && comb.com(-1,0) == Mint(0) && comb.com(2,-1) == Mint(0));
     vector<Mint> row(201); row[0] = 1;
     for(int n = 0; n <= 200; ++n) {
-        for(int k = 0; k <= n+1; ++k) assert(comb.com(n,k) == (k<=n ? row[k] : Mint(0)));
+        for(int k = 0; k <= n+1; ++k){
+            Mint expected = k <= n ? row[k] : Mint(0);
+            assert(comb.com(n,k) == expected);
+            assert(large.com(n,k) == expected);
+        }
         for(int k = min(n+1,200); k>0; --k) row[k] += row[k-1];
     }
     Eratosthenes sieve(3000); assert(Eratosthenes(0).primes.empty());
@@ -201,15 +213,23 @@ void other_tests() {
         int n = random_int(30); vector<ll> a(n);
         for(ll& x : a) x = random_int(8);
         ll k = random_int(20)-2, count_ok=0; int shortest=n+1,longest=0;
+        vector<int> at_most(n),at_least(n),distinct(n);
         for(int l=0; l<n; ++l) {
+            at_most[l] = at_least[l] = distinct[l] = l;
             ll sum=0; set<ll> seen;
             for(int r=l; r<n; ++r) {
                 sum+=a[r]; seen.insert(a[r]);
+                if(sum <= k) at_most[l] = r + 1;
+                if(sum >= k && at_least[l] == l) at_least[l] = r + 1;
+                if((int)seen.size() <= k) distinct[l] = r + 1;
                 if(sum<=k) ++count_ok;
                 if(sum>=k) shortest=min(shortest,r-l+1);
                 if(static_cast<int>(seen.size())<=k) longest=max(longest,r-l+1);
             }
         }
+        assert(right_sum_at_most(a,k) == at_most);
+        assert(right_sum_at_least(a,k) == at_least);
+        assert(right_distinct_at_most(a,k) == distinct);
         assert(count_subarrays_sum_at_most(a,k)==count_ok);
         assert(min_subarray_length_sum_at_least(a,k)==(shortest==n+1 ? -1 : shortest));
         assert(longest_subarray_at_most_k_distinct(a,static_cast<int>(k))==longest);
@@ -230,6 +250,9 @@ void other_tests() {
             assert(m.odd[i]==odd && m.even[i]==even);
         }
     }
+    assert((right_distinct_at_most(string("abac"),2) == vector<int>{3,3,4,4}));
+    assert((right_sum_at_least({0,0,1},0) == vector<int>{1,2,3}));
+    assert((right_sum_at_most({0,0,1},0) == vector<int>{2,2,2}));
     assert(count_subarrays_sum_at_most({LLONG_MAX,LLONG_MAX},LLONG_MAX)==2);
     assert(min_subarray_length_sum_at_least({LLONG_MAX-1,LLONG_MAX-1},LLONG_MAX)==2);
     unsigned expected=0;

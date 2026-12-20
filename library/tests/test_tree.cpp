@@ -105,6 +105,8 @@ void small_tree(const Graph& g, int root) {
             vector<int> expected;
             for(int x=v; x!=-1; x=parent[x]) expected.push_back(x);
             reverse(expected.begin(),expected.end());
+            assert(info.path_vertices(u,v) == expected);
+            assert(hld.path_vertices(u,v) == expected);
             for(bool edge : {false,true}) {
                 vector<int> actual;
                 for(auto s : hld.path(u,v,edge)) {
@@ -156,6 +158,8 @@ void large_tree(int shape) {
     auto d=tree_diameter(g); auto r=dfs(g,0);
     assert(t.subtree_size[0]==n && e.tout[0]==n && h.subtree(0).second==n);
     assert(d.length==(shape==0 ? n-1 : 2));
+    assert(t.path_vertices(d.from,d.to) == d.path);
+    assert(h.path_vertices(d.from,d.to) == d.path);
     assert(lca.distance(n-1,n-2)==(shape==0 ? 1 : 2));
     assert(r.postorder.size()==g.size());
     vector<vector<pair<int,int>>> edges(n);

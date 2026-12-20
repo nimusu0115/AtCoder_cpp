@@ -100,4 +100,23 @@ struct HLD{
         left.insert(left.end(),right.begin(),right.end());
         return left;
     }
+
+    // u から v までの単純パスを両端を含む頂点列で返す。u == v なら {u}。
+    // パス上の頂点数を K として O(K)。
+    vector<int> path_vertices(int u,int v) const{
+        vector<int> res;
+        for(auto [l,r,rev] : path(u,v)){
+            if(rev){
+                for(int i = r - 1;i >= l;i--){
+                    res.push_back(vertex[i]);
+                }
+            }
+            else{
+                for(int i = l;i < r;i++){
+                    res.push_back(vertex[i]);
+                }
+            }
+        }
+        return res;
+    }
 };
