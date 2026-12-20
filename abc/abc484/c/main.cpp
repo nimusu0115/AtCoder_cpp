@@ -18,4 +18,9 @@ template<class T> void chmax(T& a,T b){ if(a < b) a = b;}
 template<class T> void chmin(T& a,T b){ if(a > b) a = b;}
 
 int main() {
+    int N;
+    cin >> N;
+    vector<int> A(N),B(N);
+    rep(i,N) cin >> A[i];
+    rep(i,N) cin >> B[i];
 }

@@ -1,0 +1,1 @@
+rep(i,N) cout << ame[i] << endl;

@@ -15,4 +15,37 @@ template<class T> void chmax(T& a,T b){ if(a < b) a = b;}
 template<class T> void chmin(T& a,T b){ if(a > b) a = b;}
 
 int main() {
+    int T;
+    cin >> T;
+
+    while(T > 0){
+        T--;
+
+        int N;
+        cin >> N;
+
+        vector<ll> A(N),B(N);
+        rep(i,N) cin >> A[i] >> B[i];
+
+        vector<vector<ll>> AB(N,vector<ll>(3));
+        rep(i,N) AB[i] = {A[i] - B[i],A[i],B[i]};
+        sort(ALL(AB));
+        reverse(ALL(AB));
+        rep(i,N) A[i] = AB[i][1],B[i] = AB[i][2];
+
+        ll m = llinf;
+        rep(i,N) chmin(m,A[i]);
+
+        ll ans = llinf;
+        ll res = 0;
+        rep(i,N) res += A[i];
+        chmin(ans,res);
+
+        rep(i,N){
+            res += B[i] - A[i];
+            chmin(ans,res + m * max(0,2 * (i + 1) - N));
+        }
+
+        cout << ans << endl;
+    }
 }
