@@ -19,7 +19,7 @@ library/
   data_structure/  UF・重み付きUF・Fenwick（BIT）・転倒数・RMQ・Sparse Table・GNU pb_ds
   math/            篩・累乗・逆元・拡張GCD・二項係数・桁操作
   string/          Manacher・ACL Z-algorithm
-  geometry/        偏角・軸平行矩形/直方体
+  geometry/        偏角・軸平行矩形/直方体・平面走査・二次元優越数え上げ
   dp/              LIS・LCS・編集距離・問題固有の桁DP例
   techniques/      マージソートによる転倒数・圧縮・尺取り・Mo's Algorithm・オフラインBIT・累積和・いもす
   game/            Nim
@@ -209,6 +209,8 @@ vectorの要素はコピー可能とする。stringは文字コードのbyte単�
 |---|---|---|---|
 | [manacher.cpp](string/manacher.cpp) / 回文 | `Manacher(string)` | 構築O(n)、判定O(1)、最長探索O(n) / O(n) | `.odd[i]`は文字i中心の半径、`.even[i]`はi-1とiの間の半径。`.is_palindrome(l,r)`、`.longest_palindrome()`→{開始,長さ}（最左優先）、`.radius_at(i)`はダミー入り列上。空文字可。`Manacher m("abba"); bool p=m.is_palindrome(0,4);` |
 | [z_algorithm.cpp](string/z_algorithm.cpp) / 接頭辞一致 | ACL `atcoder::z_algorithm(s)` → vector<int> | O(n) / O(n) | 自作再実装なし。z[i]=sとs[i..n)のLCP。非空ならz[0]=n、空なら空。`auto z=atcoder::z_algorithm(string("ababa"));` |
+| [count_2d.cpp](geometry/count_2d.cpp) / 二次元優越数え上げ | `count_2d(p,query,cx,cy)` → vector<ll> | O((N+Q) log(N+Q)) / O(N+Q) | x,y 各4種類の比較を独立に指定。既定は両方とも `Cmp::LE`。ACLのfenwick_treeを使用。 |
+| [plane_sweep.cpp](geometry/plane_sweep.cpp) / 平面走査＋BIT | `PlaneSweep sweep;`、`add(x,y,w=1)`、`query(l,r,d,u)`、`run()` | O((N+Q) log(N+Q)) / O(N+Q) | N 個の固定点の矩形和を Q 件まとめて計算。負座標・重複点可。ACLのfenwick_treeを使用。[ABC489 E の例](examples/abc489_e.cpp) |
 | [angle_sort.cpp](geometry/angle_sort.cpp) / 偏角ソート | `angsort{x,y}`, `cmp`, `cross`, `half`, `eql` | 比較O(1)、ソートO(n log n) / ソートスタックO(log n) | `cmp`はゼロ→正x軸から反時計回り。`eql`は同じ向き。abs(x/y)<=10^18、crossは128bit。**angsort型と補助関数もコピー**。`sort(p.begin(),p.end(),cmp);` |
 | [axis_aligned.cpp](geometry/axis_aligned.cpp) / 矩形・直方体 | `Rect{l,r,d,u}`, `Box{x1,x2,y1,y2,z1,z2}`、`intersect/edge_touch/face_touch/point_touch` | 各O(1) / O(1) | 非退化形状、各軸下端<上端。Rectはintersect/edge_touch、Boxは4種類。境界だけの接触はintersect=false。`bool hit=intersect(Rect{0,2,0,2},Rect{1,3,1,3});` |
 | 同上 / 共通体積 | `getIntersectionVolume(min1,max1,min2,max2)`、`getIntersectionVolume3(...,min3,max3)` → long long | O(1) / O(1) | 各引数はlong long[3]のxyz。**box_volume_from_widthsもコピー**。座標差・最終体積はlong long内。`long long a[3]={0,0,0},b[3]={2,2,2}; auto v=getIntersectionVolume(a,b,a,b);` |
@@ -224,6 +226,48 @@ vectorの要素はコピー可能とする。stringは文字コードのbyte単�
 | 同上 / 二次元累積和 | `PrefixSum2D(a)`、`.sum(y1,x1,y2,x2)` → long long | 構築O(HW)、問合せO(1) / O(HW) | 長方形。[y1,y2)×[x1,x2)。空vectorは0×0として扱う。保存prefix/返却値はlong long内。`PrefixSum2D p({{1,2},{3,4}}); auto s=p.sum(0,0,2,1);` |
 | [imos.cpp](techniques/imos.cpp) / 区間・矩形加算 | `Imos(n)`、`.add(l,r,x)`、`.build()`→vector<long long>。`Imos2D(h,w)`、`.add(y1,x1,y2,x2,x)`、`.build()`→2D配列 | 構築/build O(n)またはO(HW)、add O(1) / 同じ | 差分・累積和の計算途中も含めてlong long内。空区間・空配列可。buildは何度でも可能、その後の追加も可。`Imos im(5); im.add(1,4,2); auto a=im.build();` |
 | [nim.cpp](game/nim.cpp) / Nimの勝敗 | `nim(heaps)`、`Knim(heaps,K)` → 先手必勝bool | O(n) / O(1) | 非負long longの山、K>=1。通常Nimと1手1..K個を除くゲーム。全山0ならfalse。`bool win=Knim({3,5},2);` |
+
+### 二次元優越数え上げ
+
+[count_2d.cpp](geometry/count_2d.cpp) を貼り、点 (x,y) を左辺、基準点 (X,Y) を右辺として条件を選ぶ。
+`Cmp::LT` は `<`、`Cmp::LE` は `<=`、`Cmp::GT` は `>`、`Cmp::GE` は `>=`。座標の符号反転や ±1 は不要。
+
+```cpp
+vector<pair<ll,ll>> p = {{1,3},{2,2},{2,2},{3,1}};
+vector<pair<ll,ll>> query = {{2,2},{1,3}};
+auto a = count_2d(p,query);                  // x <= X, y <= Y → {2,1}
+auto b = count_2d(p,query,Cmp::LT,Cmp::GT); // x < X, y > Y → {1,0}
+```
+
+結果はクエリの入力順。重複点は別々に数え、両方の比較が等号を許すときは自分自身も含む。
+
+| 使用例 | x の条件 | y の条件 |
+|---|---|---|
+| [左上・右上・左下・右下](examples/count_2d.cpp) | 左なら LT、右なら GT | 上なら GT、下なら LT |
+| [クエリ区間を含む区間](examples/count_2d.cpp) | L <= l | R >= r |
+| [転倒数](examples/count_2d.cpp) | j < i | A[j] > A[i] |
+| [ABC106 D](examples/abc106_d.cpp) のクエリ区間に含まれる列車 | L >= p | R <= q |
+| [ABC231 F](examples/abc231_f.cpp) の順序付きペア | A[j] <= A[i] | B[j] >= B[i] |
+
+### 平面走査で矩形内の点を数える
+
+点を x の小さい順に BIT に加え、y の範囲で集計する。各クエリは `run()` までに登録した全点を対象とする。
+
+```cpp
+const ll inf = 1LL << 60;
+PlaneSweep sweep;
+sweep.add(1,2);
+sweep.add(3,4);
+sweep.add(5,2);
+sweep.query(1,5,2,5); // 1 <= x < 5, 2 <= y < 5
+sweep.query(-inf,4,-inf,4); // x < 4, y < 4
+sweep.query(-inf,4,2,inf);  // x < 4, y >= 2
+sweep.query(3,inf,-inf,inf); // x >= 3
+auto ans = sweep.run(); // {2,1,2,2}
+```
+
+全座標が `[-inf,inf)` に収まるように `inf` を選ぶ。普段の `inf = 1<<30` で足りる場合は再定義不要。
+`add(x,y,w)` で重みを指定すると合計を返す。`query` の戻り値は `ans` の添字。
 
 ### BITでクエリを先読みする例
 

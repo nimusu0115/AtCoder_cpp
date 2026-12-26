@@ -23,4 +23,35 @@ int main() {
     vector<int> A(N),B(N);
     rep(i,N) cin >> A[i];
     rep(i,N) cin >> B[i];
+
+    if(A == B){
+        cout << "Yes" << endl;
+        return 0;
+    }
+    rrep(i,N){
+        if(A[i] == B[i]){
+            A.erase(A.begin() + i);
+            B.erase(B.begin() + i);
+        }
+        else break;
+    }
+
+    reverse(ALL(A));
+    reverse(ALL(B));
+    N = A.size();
+
+    rrep(i,N){
+        if(A[i] == B[i]){
+            A.erase(A.begin() + i);
+            B.erase(B.begin() + i);
+        }
+        else break;
+    }
+    N = A.size();
+
+    bool flg1 = true,flg2 = true;
+    rep(i,N) if(A[(i + 1) % N] != B[i]) flg1 = false;
+    rep(i,N) if(B[(i + 1) % N] != A[i]) flg2 = false;
+    if(flg1 || flg2) cout << "Yes" << endl;
+    else cout << "No" << endl;
 }

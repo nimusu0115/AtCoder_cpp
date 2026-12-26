@@ -21,7 +21,6 @@ int main() {
     while(r <= N){
 
         cout << "?" << " "<< l << " " << r << endl;
-        cout.flush();
         string S;
         cin >> S;
 
@@ -34,6 +33,6 @@ int main() {
             if(l == r) r++;
         }
     }
-    cout << ans << endl;
-    cout.flush();
+    ans += (r - l) * (r - l - 1) / 2;
+    cout << "!" << " " << ans << endl;
 }

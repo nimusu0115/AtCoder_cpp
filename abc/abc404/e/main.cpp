@@ -12,4 +12,19 @@ template<class T> void chmax(T& a,T b){ if(a < b) a = b;}
 template<class T> void chmin(T& a,T b){ if(a > b) a = b;}
 
 int main() {
+    int N;
+    cin >> N;
+    vector<int> C(N),A(N),dp(N,inf);
+    onerep(i,N - 1) cin >> C[i];
+    onerep(i,N - 1) cin >> A[i];
+
+    dp[0] = 0;
+    rep(i,N){
+        if(i == 0) continue;
+        for(int j = i - C[i];j < i;j++){
+            chmin(dp[i],dp[j] + 1);
+        }
+    }
+    int ans = 0;
+    cout << ans << endl;
 }

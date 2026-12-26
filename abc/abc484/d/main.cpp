@@ -18,4 +18,21 @@ template<class T> void chmax(T& a,T b){ if(a < b) a = b;}
 template<class T> void chmin(T& a,T b){ if(a > b) a = b;}
 
 int main() {
+    int N;
+    cin >> N;
+    vector<int> A(N);
+    rep(i,N) cin >> A[i];
+
+    ll ans = 0;
+    map<int,int> m;
+    rep(i,N){
+        if(i == 0){
+            m[A[i]]++;
+            continue;
+        }
+        if(A[i] != A[i - 1]) ans += i - m[A[i]];
+        m[A[i]]++;
+    }
+
+    cout << ans + 1 << endl;
 }
